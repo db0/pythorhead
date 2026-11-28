@@ -55,7 +55,9 @@ class LemmyLocalUser(LemmyBaseClass):
               data_dict[key] = cls.__annotations__[key](data_dict[key])
         for key in {'interface_language'}:
             if key in data_dict and data_dict[key]:
-              data_dict[key] = cls.__annotations__[key][data_dict[key].upper()]
+                lang_key = data_dict[key].upper()
+                lang_enum = cls.__annotations__[key]
+                data_dict[key] = lang_enum[lang_key] if lang_key in lang_enum.__members__ else LanguageType.EN
         new_class = cls(**data_dict)
         new_class._lemmy = lemmy
         new_class._origin = data_dict        
