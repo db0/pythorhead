@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.34.4](https://github.com/db0/pythorhead/tree/v0.34.4) (2026-11-28)
+
+[Full Changelog](https://github.com/db0/pythorhead/compare/v0.34.3...v0.34.4)
+
 ## [v0.34.3](https://github.com/db0/pythorhead/tree/v0.34.3) (2025-10-16)
 
 [Full Changelog](https://github.com/db0/pythorhead/compare/v0.34.2...v0.34.3)
@@ -172,10 +176,6 @@
 
 [Full Changelog](https://github.com/db0/pythorhead/compare/v0.24.0...v0.24.1)
 
-**Merged pull requests:**
-
-- \(issue \#93\) fix: saved\_only works for users now [\#96](https://github.com/db0/pythorhead/pull/96) ([ghost](https://github.com/ghost))
-
 ## [v0.24.0](https://github.com/db0/pythorhead/tree/v0.24.0) (2024-04-17)
 
 [Full Changelog](https://github.com/db0/pythorhead/compare/v0.23.1...v0.24.0)
@@ -207,7 +207,7 @@
 
 **Merged pull requests:**
 
-- added ban\_from\_community [\#89](https://github.com/db0/pythorhead/pull/89) ([thekingoflorda](https://github.com/thekingoflorda))
+- added ban\_from\_community [\#89](https://github.com/db0/pythorhead/pull/89) ([lvanrem](https://github.com/lvanrem))
 
 ## [v0.21.0](https://github.com/db0/pythorhead/tree/v0.21.0) (2024-01-27)
 
@@ -491,7 +491,6 @@
 **Merged pull requests:**
 
 - fix create community [\#36](https://github.com/db0/pythorhead/pull/36) ([NicKoehler](https://github.com/NicKoehler))
-- Remove logging.basicConfig statement [\#32](https://github.com/db0/pythorhead/pull/32) ([ghost](https://github.com/ghost))
 
 ## [v0.9.2](https://github.com/db0/pythorhead/tree/v0.9.2) (2023-06-26)
 
