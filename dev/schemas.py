@@ -448,22 +448,22 @@ class Person(TypedDict):
 
 
 class PersonActions(TypedDict):
-    downvotes: NotRequired[int]
-    upvotes: NotRequired[int]
-    voted_at: NotRequired[str]
-    note: NotRequired[str]
-    noted_at: NotRequired[str]
-    blocked_at: NotRequired[str]
+    downvotes: int
+    upvotes: int
+    voted_at: str
+    note: str
+    noted_at: str
+    blocked_at: str
 
 
 class CommunityActions(TypedDict):
-    notifications: NotRequired[CommunityNotificationsMode]
-    follow_state: NotRequired[CommunityFollowerState]
-    ban_expires_at: NotRequired[str]
-    received_ban_at: NotRequired[str]
-    became_moderator_at: NotRequired[str]
-    blocked_at: NotRequired[str]
-    followed_at: NotRequired[str]
+    notifications: CommunityNotificationsMode
+    follow_state: CommunityFollowerState
+    ban_expires_at: str
+    received_ban_at: str
+    became_moderator_at: str
+    blocked_at: str
+    followed_at: str
 
 
 class PersonView(TypedDict):
@@ -611,64 +611,64 @@ class CreateSite(TypedDict):
 
 
 class EditSite(TypedDict):
-    max_invites_per_user_allowed: NotRequired[int]
-    image_upload_disabled: NotRequired[bool]
-    image_allow_video_uploads: NotRequired[bool]
-    image_max_upload_size: NotRequired[int]
-    image_max_banner_size: NotRequired[int]
-    image_max_avatar_size: NotRequired[int]
-    image_max_thumbnail_size: NotRequired[int]
-    image_upload_timeout_seconds: NotRequired[int]
-    image_proxy_bypass_domains: NotRequired[str]
-    image_mode: NotRequired[ImageMode]
-    suggested_multi_community_id: NotRequired[MultiCommunityId]
-    email_notifications_disabled: NotRequired[bool]
-    nsfw_content_disallowed: NotRequired[bool]
-    default_comment_downvotes: NotRequired[VoteSettings]
-    default_comment_upvotes: NotRequired[VoteSettings]
-    default_post_downvotes: NotRequired[VoteSettings]
-    default_post_upvotes: NotRequired[VoteSettings]
-    oauth_registration: NotRequired[bool]
-    content_warning: NotRequired[str]
-    reports_email_admins: NotRequired[bool]
-    registration_mode: NotRequired[RegistrationMode]
-    blocked_urls: NotRequired[list[str]]
-    federation_enabled: NotRequired[bool]
-    rate_limit_resend_verification_email_interval_seconds: NotRequired[int]
-    rate_limit_resend_verification_email_max_requests: NotRequired[int]
-    rate_limit_import_user_settings_interval_seconds: NotRequired[int]
-    rate_limit_import_user_settings_max_requests: NotRequired[int]
-    rate_limit_search_interval_seconds: NotRequired[int]
-    rate_limit_search_max_requests: NotRequired[int]
-    rate_limit_comment_interval_seconds: NotRequired[int]
-    rate_limit_comment_max_requests: NotRequired[int]
-    rate_limit_image_interval_seconds: NotRequired[int]
-    rate_limit_image_max_requests: NotRequired[int]
-    rate_limit_register_interval_seconds: NotRequired[int]
-    rate_limit_register_max_requests: NotRequired[int]
-    rate_limit_post_interval_seconds: NotRequired[int]
-    rate_limit_post_max_requests: NotRequired[int]
-    rate_limit_message_interval_seconds: NotRequired[int]
-    rate_limit_message_max_requests: NotRequired[int]
-    slur_filter_regex: NotRequired[str]
-    discussion_languages: NotRequired[list["LanguageId"]]
-    federation_signed_fetch: NotRequired[bool]
-    application_email_admins: NotRequired[bool]
-    legal_information: NotRequired[str]
-    default_comment_sort_type: NotRequired[CommentSortType]
-    default_items_per_page: NotRequired[int]
-    default_post_time_range_seconds: NotRequired[int]
-    default_post_sort_type: NotRequired[PostSortType]
-    default_post_listing_mode: NotRequired[PostListingMode]
-    default_post_listing_type: NotRequired[ListingType]
-    default_theme: NotRequired[str]
-    private_instance: NotRequired[bool]
-    application_question: NotRequired[str]
-    email_verification_required: NotRequired[bool]
-    community_creation_admin_only: NotRequired[bool]
-    summary: NotRequired[str]
-    sidebar: NotRequired[str]
-    name: NotRequired[str]
+    max_invites_per_user_allowed: int
+    image_upload_disabled: bool
+    image_allow_video_uploads: bool
+    image_max_upload_size: int
+    image_max_banner_size: int
+    image_max_avatar_size: int
+    image_max_thumbnail_size: int
+    image_upload_timeout_seconds: int
+    image_proxy_bypass_domains: str
+    image_mode: ImageMode
+    suggested_multi_community_id: MultiCommunityId
+    email_notifications_disabled: bool
+    nsfw_content_disallowed: bool
+    default_comment_downvotes: VoteSettings
+    default_comment_upvotes: VoteSettings
+    default_post_downvotes: VoteSettings
+    default_post_upvotes: VoteSettings
+    oauth_registration: bool
+    content_warning: str
+    reports_email_admins: bool
+    registration_mode: RegistrationMode
+    blocked_urls: list[str]
+    federation_enabled: bool
+    rate_limit_resend_verification_email_interval_seconds: int
+    rate_limit_resend_verification_email_max_requests: int
+    rate_limit_import_user_settings_interval_seconds: int
+    rate_limit_import_user_settings_max_requests: int
+    rate_limit_search_interval_seconds: int
+    rate_limit_search_max_requests: int
+    rate_limit_comment_interval_seconds: int
+    rate_limit_comment_max_requests: int
+    rate_limit_image_interval_seconds: int
+    rate_limit_image_max_requests: int
+    rate_limit_register_interval_seconds: int
+    rate_limit_register_max_requests: int
+    rate_limit_post_interval_seconds: int
+    rate_limit_post_max_requests: int
+    rate_limit_message_interval_seconds: int
+    rate_limit_message_max_requests: int
+    slur_filter_regex: str
+    discussion_languages: list["LanguageId"]
+    federation_signed_fetch: bool
+    application_email_admins: bool
+    legal_information: str
+    default_comment_sort_type: CommentSortType
+    default_items_per_page: int
+    default_post_time_range_seconds: int
+    default_post_sort_type: PostSortType
+    default_post_listing_mode: PostListingMode
+    default_post_listing_type: ListingType
+    default_theme: str
+    private_instance: bool
+    application_question: str
+    email_verification_required: bool
+    community_creation_admin_only: bool
+    summary: str
+    sidebar: str
+    name: str
 
 
 class GenerateTotpSecretResponse(TypedDict):
@@ -898,8 +898,8 @@ class PagedResponse_LocalImageView_(TypedDict):
 
 
 class ListMediaI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
+    limit: int
+    page_cursor: PaginationCursor
 
 
 class DeleteImageParamsI(TypedDict):
@@ -968,17 +968,17 @@ class PagedResponse_ModlogView_(TypedDict):
 
 
 class GetModlogI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    bulk_action_parent_id: NotRequired[ModlogId]
-    show_bulk: NotRequired[bool]
-    comment_id: NotRequired[CommentId]
-    post_id: NotRequired[PostId]
-    other_person_id: NotRequired[PersonId]
-    listing_type: NotRequired[ListingType]
-    type_: NotRequired[ModlogKindFilter]
-    community_id: NotRequired[CommunityId]
-    mod_person_id: NotRequired[PersonId]
+    limit: int
+    page_cursor: PaginationCursor
+    bulk_action_parent_id: ModlogId
+    show_bulk: bool
+    comment_id: CommentId
+    post_id: PostId
+    other_person_id: PersonId
+    listing_type: ListingType
+    type_: ModlogKindFilter
+    community_id: CommunityId
+    mod_person_id: PersonId
 
 
 class ImageDetails(TypedDict):
@@ -990,14 +990,14 @@ class ImageDetails(TypedDict):
 
 
 class PostActions(TypedDict):
-    notifications: NotRequired[PostNotificationsMode]
-    vote_is_upvote: NotRequired[bool]
-    read_comments_amount: NotRequired[int]
-    hidden_at: NotRequired[str]
-    voted_at: NotRequired[str]
-    saved_at: NotRequired[str]
-    read_comments_at: NotRequired[str]
-    read_at: NotRequired[str]
+    notifications: PostNotificationsMode
+    vote_is_upvote: bool
+    read_comments_amount: int
+    hidden_at: str
+    voted_at: str
+    saved_at: str
+    read_comments_at: str
+    read_at: str
 
 
 class CommunityTag(TypedDict):
@@ -1032,9 +1032,9 @@ class PostView(TypedDict):
 
 
 class CommentActions(TypedDict):
-    vote_is_upvote: NotRequired[bool]
-    saved_at: NotRequired[str]
-    voted_at: NotRequired[str]
+    vote_is_upvote: bool
+    saved_at: str
+    voted_at: str
 
 
 class CommentView(TypedDict):
@@ -1121,8 +1121,8 @@ class GetCommunityResponse(TypedDict):
 
 
 class GetCommunityI(TypedDict):
-    name: NotRequired[str]
-    id: NotRequired[CommunityId]
+    name: str
+    id: CommunityId
 
 
 class EditCommunity(TypedDict):
@@ -1147,15 +1147,15 @@ class PagedResponse_CommunityView_(TypedDict):
 
 
 class ListCommunitiesI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    search_title_only: NotRequired[bool]
-    search_term: NotRequired[str]
-    multi_community_id: NotRequired[MultiCommunityId]
-    show_nsfw: NotRequired[bool]
-    time_range_seconds: NotRequired[int]
-    sort: NotRequired[CommunitySortType]
-    type_: NotRequired[ListingType]
+    limit: int
+    page_cursor: PaginationCursor
+    search_title_only: bool
+    search_term: str
+    multi_community_id: MultiCommunityId
+    show_nsfw: bool
+    time_range_seconds: int
+    sort: CommunitySortType
+    type_: ListingType
 
 
 class FollowCommunity(TypedDict):
@@ -1184,10 +1184,10 @@ class PagedResponse_PendingFollowerView_(TypedDict):
 
 
 class ListCommunityPendingFollowsI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    all_communities: NotRequired[bool]
-    unread_only: NotRequired[bool]
+    limit: int
+    page_cursor: PaginationCursor
+    all_communities: bool
+    unread_only: bool
 
 
 class ApproveCommunityPendingFollower(TypedDict):
@@ -1241,8 +1241,8 @@ class AddModToCommunity(TypedDict):
 
 
 class GetRandomCommunityI(TypedDict):
-    show_nsfw: NotRequired[bool]
-    type_: NotRequired[ListingType]
+    show_nsfw: bool
+    type_: ListingType
 
 
 class CommunityReport(TypedDict):
@@ -1317,8 +1317,8 @@ class GetPostResponse(TypedDict):
 
 
 class GetPostI(TypedDict):
-    comment_id: NotRequired[CommentId]
-    id: NotRequired[PostId]
+    comment_id: CommentId
+    id: PostId
 
 
 class EditPost(TypedDict):
@@ -1391,27 +1391,27 @@ class PagedResponse_PostView_(TypedDict):
 
 
 class GetPostsI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    tag_id: NotRequired[CommunityTagId]
-    search_url_only: NotRequired[bool]
-    search_title_only: NotRequired[bool]
-    search_term: NotRequired[str]
-    no_comments_only: NotRequired[bool]
-    mark_as_read: NotRequired[bool]
-    hide_posts_with_media: NotRequired[bool]
-    show_nsfw: NotRequired[bool]
-    show_read: NotRequired[bool]
-    show_hidden: NotRequired[bool]
-    multi_community_name: NotRequired[str]
-    multi_community_id: NotRequired[MultiCommunityId]
-    creator_username: NotRequired[str]
-    creator_id: NotRequired[PersonId]
-    community_name: NotRequired[str]
-    community_id: NotRequired[CommunityId]
-    time_range_seconds: NotRequired[int]
-    sort: NotRequired[PostSortType]
-    type_: NotRequired[ListingType]
+    limit: int
+    page_cursor: PaginationCursor
+    tag_id: CommunityTagId
+    search_url_only: bool
+    search_title_only: bool
+    search_term: str
+    no_comments_only: bool
+    mark_as_read: bool
+    hide_posts_with_media: bool
+    show_nsfw: bool
+    show_read: bool
+    show_hidden: bool
+    multi_community_name: str
+    multi_community_id: MultiCommunityId
+    creator_username: str
+    creator_id: PersonId
+    community_name: str
+    community_id: CommunityId
+    time_range_seconds: int
+    sort: PostSortType
+    type_: ListingType
 
 
 class CreatePostLike(TypedDict):
@@ -1495,15 +1495,15 @@ class ResolvePostReport(TypedDict):
 
 
 class LinkMetadata(TypedDict):
-    video_height: NotRequired[int]
-    video_width: NotRequired[int]
-    embed_video_url: NotRequired[DbUrl]
-    image_height: NotRequired[int]
-    image_width: NotRequired[int]
-    image: NotRequired[DbUrl]
-    description: NotRequired[str]
-    title: NotRequired[str]
-    content_type: NotRequired[str]
+    video_height: int
+    video_width: int
+    embed_video_url: DbUrl
+    image_height: int
+    image_width: int
+    image: DbUrl
+    description: str
+    title: str
+    content_type: str
 
 
 class GetSiteMetadataResponse(TypedDict):
@@ -1577,19 +1577,19 @@ class PagedResponse_CommentView_(TypedDict):
 
 
 class GetCommentsI(TypedDict):
-    search_term: NotRequired[str]
-    parent_id: NotRequired[CommentId]
-    post_id: NotRequired[PostId]
-    creator_username: NotRequired[str]
-    creator_id: NotRequired[PersonId]
-    community_name: NotRequired[str]
-    community_id: NotRequired[CommunityId]
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    max_depth: NotRequired[int]
-    time_range_seconds: NotRequired[int]
-    sort: NotRequired[CommentSortType]
-    type_: NotRequired[ListingType]
+    search_term: str
+    parent_id: CommentId
+    post_id: PostId
+    creator_username: str
+    creator_id: PersonId
+    community_name: str
+    community_id: CommunityId
+    limit: int
+    page_cursor: PaginationCursor
+    max_depth: int
+    time_range_seconds: int
+    sort: CommentSortType
+    type_: ListingType
 
 
 class CommentSlimView(TypedDict):
@@ -1782,8 +1782,8 @@ class GetPersonDetailsResponse(TypedDict):
 
 
 class GetPersonDetailsI(TypedDict):
-    username: NotRequired[str]
-    person_id: NotRequired[PersonId]
+    username: str
+    person_id: PersonId
 
 
 class PagedResponse_PostCommentCombinedView_(TypedDict):
@@ -1793,13 +1793,13 @@ class PagedResponse_PostCommentCombinedView_(TypedDict):
 
 
 class ListPersonContentI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    community_name: NotRequired[str]
-    community_id: NotRequired[CommunityId]
-    username: NotRequired[str]
-    person_id: NotRequired[PersonId]
-    type_: NotRequired[PersonContentType]
+    limit: int
+    page_cursor: PaginationCursor
+    community_name: str
+    community_id: CommunityId
+    username: str
+    person_id: PersonId
+    type_: PersonContentType
 
 
 class NotePerson(TypedDict):
@@ -1814,13 +1814,13 @@ class PagedResponse_PersonView_(TypedDict):
 
 
 class ListPersonsI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    community_id: NotRequired[CommunityId]
-    search_title_only: NotRequired[bool]
-    search_term: NotRequired[str]
-    sort: NotRequired[PersonSortType]
-    type_: NotRequired[PersonListingType]
+    limit: int
+    page_cursor: PaginationCursor
+    community_id: CommunityId
+    search_title_only: bool
+    search_term: str
+    sort: PersonSortType
+    type_: PersonListingType
 
 
 class BanPerson(TypedDict):
@@ -1838,10 +1838,10 @@ class PagedResponse_LocalUserView_(TypedDict):
 
 
 class AdminListUsersI(TypedDict):
-    limit: NotRequired[int]
-    sort: NotRequired[LocalUserSortType]
-    page_cursor: NotRequired[PaginationCursor]
-    banned_only: NotRequired[bool]
+    limit: int
+    sort: LocalUserSortType
+    page_cursor: PaginationCursor
+    banned_only: bool
 
 
 class BlockPerson(TypedDict):
@@ -1856,7 +1856,7 @@ class CaptchaResponse(TypedDict):
 
 
 class GetCaptchaResponse(TypedDict):
-    ok: NotRequired[CaptchaResponse]
+    ok: CaptchaResponse
 
 
 class DeleteAccount(TypedDict):
@@ -1881,40 +1881,40 @@ class MarkNotificationAsRead(TypedDict):
 
 
 class SaveUserSettings(TypedDict):
-    show_person_votes: NotRequired[bool]
-    hide_posts_with_media: NotRequired[bool]
-    auto_mark_fetched_posts_as_read: NotRequired[bool]
-    show_upvote_percentage: NotRequired[bool]
-    show_downvotes: NotRequired[VoteShow]
-    show_upvotes: NotRequired[bool]
-    show_score: NotRequired[bool]
-    collapse_bot_comments: NotRequired[bool]
-    private_messages_enabled: NotRequired[bool]
-    animated_images_enabled: NotRequired[bool]
-    infinite_scroll_enabled: NotRequired[bool]
-    open_links_in_new_tab: NotRequired[bool]
-    blocking_keywords: NotRequired[list[str]]
-    discussion_languages: NotRequired[list["LanguageId"]]
-    show_read_posts: NotRequired[bool]
-    show_bot_accounts: NotRequired[bool]
-    bot_account: NotRequired[bool]
-    send_notifications_to_email: NotRequired[bool]
-    low_bandwidth_mode: NotRequired[LowBandwidthMode]
-    show_media: NotRequired[bool]
-    show_avatars: NotRequired[bool]
-    matrix_user_id: NotRequired[str]
-    bio: NotRequired[str]
-    display_name: NotRequired[str]
-    interface_language: NotRequired[str]
-    default_comment_sort_type: NotRequired[CommentSortType]
-    default_items_per_page: NotRequired[int]
-    default_post_time_range_seconds: NotRequired[int]
-    default_post_sort_type: NotRequired[PostSortType]
-    post_listing_mode: NotRequired[PostListingMode]
-    default_listing_type: NotRequired[ListingType]
-    theme: NotRequired[str]
-    blur_nsfw: NotRequired[bool]
-    show_nsfw: NotRequired[bool]
+    show_person_votes: bool
+    hide_posts_with_media: bool
+    auto_mark_fetched_posts_as_read: bool
+    show_upvote_percentage: bool
+    show_downvotes: VoteShow
+    show_upvotes: bool
+    show_score: bool
+    collapse_bot_comments: bool
+    private_messages_enabled: bool
+    animated_images_enabled: bool
+    infinite_scroll_enabled: bool
+    open_links_in_new_tab: bool
+    blocking_keywords: list[str]
+    discussion_languages: list["LanguageId"]
+    show_read_posts: bool
+    show_bot_accounts: bool
+    bot_account: bool
+    send_notifications_to_email: bool
+    low_bandwidth_mode: LowBandwidthMode
+    show_media: bool
+    show_avatars: bool
+    matrix_user_id: str
+    bio: str
+    display_name: str
+    interface_language: str
+    default_comment_sort_type: CommentSortType
+    default_items_per_page: int
+    default_post_time_range_seconds: int
+    default_post_sort_type: PostSortType
+    post_listing_mode: PostListingMode
+    default_listing_type: ListingType
+    theme: str
+    blur_nsfw: bool
+    show_nsfw: bool
 
 
 class ChangePassword(TypedDict):
@@ -1956,11 +1956,11 @@ class PagedResponse_NotificationView_(TypedDict):
 
 
 class ListNotificationsI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    creator_id: NotRequired[PersonId]
-    unread_only: NotRequired[bool]
-    type_: NotRequired[NotificationTypeFilter]
+    limit: int
+    page_cursor: PaginationCursor
+    creator_id: PersonId
+    unread_only: bool
+    type_: NotificationTypeFilter
 
 
 class VerifyEmail(TypedDict):
@@ -1972,27 +1972,27 @@ class ResendVerificationEmail(TypedDict):
 
 
 class ListPersonSavedI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    search_term: NotRequired[str]
-    type_: NotRequired[PersonContentType]
+    limit: int
+    page_cursor: PaginationCursor
+    search_term: str
+    type_: PersonContentType
 
 
 class ListPersonReadI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
+    limit: int
+    page_cursor: PaginationCursor
 
 
 class ListPersonHiddenI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
+    limit: int
+    page_cursor: PaginationCursor
 
 
 class ListPersonLikedI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    like_type: NotRequired[LikeType]
-    type_: NotRequired[PersonContentType]
+    limit: int
+    page_cursor: PaginationCursor
+    like_type: LikeType
+    type_: PersonContentType
 
 
 class AddAdminResponse(TypedDict):
@@ -2028,9 +2028,9 @@ class PagedResponse_RegistrationApplicationView_(TypedDict):
 
 
 class ListRegistrationApplicationsI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    unread_only: NotRequired[bool]
+    limit: int
+    page_cursor: PaginationCursor
+    unread_only: bool
 
 
 class RegistrationApplicationResponse(TypedDict):
@@ -2117,7 +2117,7 @@ class ListCustomEmojisResponse(TypedDict):
 
 
 class ListCustomEmojisI(TypedDict):
-    category: NotRequired[str]
+    category: str
 
 
 class TaglineResponse(TypedDict):
@@ -2144,8 +2144,8 @@ class PagedResponse_Tagline_(TypedDict):
 
 
 class ListTaglinesI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
+    limit: int
+    page_cursor: PaginationCursor
 
 
 class CreateCommunityTag(TypedDict):
@@ -2264,15 +2264,15 @@ class PagedResponse_ReportCombinedView_(TypedDict):
 
 
 class ListReportsI(TypedDict):
-    my_reports_only: NotRequired[bool]
-    show_community_rule_violations: NotRequired[bool]
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    sort: NotRequired[ReportSortType]
-    community_id: NotRequired[CommunityId]
-    post_id: NotRequired[PostId]
-    type_: NotRequired[ReportType]
-    unresolved_only: NotRequired[bool]
+    my_reports_only: bool
+    show_community_rule_violations: bool
+    limit: int
+    page_cursor: PaginationCursor
+    sort: ReportSortType
+    community_id: CommunityId
+    post_id: PostId
+    type_: ReportType
+    unresolved_only: bool
 
 
 class UserBlockInstanceCommunitiesParams(TypedDict):
@@ -2336,8 +2336,8 @@ class GetMultiCommunityResponse(TypedDict):
 
 
 class GetMultiCommunityI(TypedDict):
-    name: NotRequired[str]
-    id: NotRequired[MultiCommunityId]
+    name: str
+    id: MultiCommunityId
 
 
 class CreateOrDeleteMultiCommunityEntry(TypedDict):
@@ -2352,14 +2352,14 @@ class PagedResponse_MultiCommunityView_(TypedDict):
 
 
 class ListMultiCommunitiesI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
-    search_title_only: NotRequired[bool]
-    search_term: NotRequired[str]
-    time_range_seconds: NotRequired[int]
-    creator_id: NotRequired[PersonId]
-    sort: NotRequired[MultiCommunitySortType]
-    type_: NotRequired[MultiCommunityListingType]
+    limit: int
+    page_cursor: PaginationCursor
+    search_title_only: bool
+    search_term: str
+    time_range_seconds: int
+    creator_id: PersonId
+    sort: MultiCommunitySortType
+    type_: MultiCommunityListingType
 
 
 class FollowMultiCommunity(TypedDict):
@@ -2391,8 +2391,8 @@ class CreateInvitationResponse(TypedDict):
 
 
 class CreateInvitation(TypedDict):
-    expires_at: NotRequired[str]
-    max_uses: NotRequired[int]
+    expires_at: str
+    max_uses: int
 
 
 class RevokeInvitation(TypedDict):
@@ -2406,39 +2406,39 @@ class PagedResponse_LocalUserInvite_(TypedDict):
 
 
 class ListInvitationsI(TypedDict):
-    limit: NotRequired[int]
-    page_cursor: NotRequired[PaginationCursor]
+    limit: int
+    page_cursor: PaginationCursor
 
 
 class NodeInfoSoftware(TypedDict):
-    homepage: NotRequired[str]
-    repository: NotRequired[str]
-    version: NotRequired[str]
-    name: NotRequired[str]
+    homepage: str
+    repository: str
+    version: str
+    name: str
 
 
 class NodeInfoUsers(TypedDict):
-    activeMonth: NotRequired[int]
-    activeHalfyear: NotRequired[int]
-    total: NotRequired[int]
+    activeMonth: int
+    activeHalfyear: int
+    total: int
 
 
 class NodeInfoUsage(TypedDict):
-    localComments: NotRequired[int]
-    localPosts: NotRequired[int]
-    users: NotRequired[NodeInfoUsers]
+    localComments: int
+    localPosts: int
+    users: NodeInfoUsers
 
 
 class NodeInfoServices(TypedDict):
-    outbound: NotRequired[list[str]]
-    inbound: NotRequired[list[str]]
+    outbound: list[str]
+    inbound: list[str]
 
 
 class NodeInfo(TypedDict):
-    metadata: NotRequired[dict[str, Any]]
-    services: NotRequired[NodeInfoServices]
-    openRegistrations: NotRequired[bool]
-    usage: NotRequired[NodeInfoUsage]
-    protocols: NotRequired[list[str]]
-    software: NotRequired[NodeInfoSoftware]
-    version: NotRequired[str]
+    metadata: dict[str, Any]
+    services: NodeInfoServices
+    openRegistrations: bool
+    usage: NodeInfoUsage
+    protocols: list[str]
+    software: NodeInfoSoftware
+    version: str

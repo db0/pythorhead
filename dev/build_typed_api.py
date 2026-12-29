@@ -119,7 +119,7 @@ class SchemaParser:
                 self.components.get(prop['type']),
                 prop,
             )
-            if prop_name not in required_props:
+            if required_props and prop_name not in required_props:
                 prop_type = f'NotRequired[{prop_type}]'
             lines.append(f'    {prop_name}: {prop_type}')
         return '\n'.join(lines)
