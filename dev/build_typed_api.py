@@ -290,7 +290,7 @@ class SchemaParser:
             for method, req_info in path_info.items():
                 parsed += self.build_method_header(req_info)
                 parsed += self.build_method_body(method, path, req_info)
-        return parsed
+        return parsed[:-1]  # remove last newline
 
     def parse_exceptions(self) -> str:
         ...

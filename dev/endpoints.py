@@ -3243,4 +3243,3 @@ class LemmyAPI(Generic[T]):
         r = self.client.get(url=url, params=params, data=data)
         r.raise_for_status()
         return r.json()
-
