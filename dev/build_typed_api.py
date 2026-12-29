@@ -268,6 +268,7 @@ class SchemaParser:
         return (
         'class ClientLike(Protocol):\n'
         '    """Protocol that defines minimal interface for Client objects."""\n'
+        '    headers: dict[str, Any]\n\n'
         '    def get(*args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         '    def put(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         '    def post(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
@@ -299,6 +300,13 @@ class SchemaParser:
         parsed += '        # Allow passing to httpx Client objects\n'
         parsed += '        if hasattr(self.client, "base_url"):\n'
         parsed += '            setattr(self.client, "base_url", url)\n\n'
+        parsed += '    @property\n'
+        parsed += '    def headers(self) -> dict[str, Any]:\n'
+        parsed += '        """Get the base client headers (attached to every request)"""\n'
+        parsed += '        return self.client.headers\n\n'
+        parsed += '    @headers.setter\n'
+        parsed += '    def headers(self, headers: dict[str, Any]) -> None:\n'
+        parsed += '        self.client.headers = headers\n\n'
         for path, path_info in self._schema['paths'].items():
             for method, req_info in path_info.items():
                 parsed += self.build_method_header(req_info)

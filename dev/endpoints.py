@@ -14,6 +14,8 @@ class ResponseLike(Protocol):
 
 class ClientLike(Protocol):
     """Protocol that defines minimal interface for Client objects."""
+    headers: dict[str, Any]
+
     def get(*args: Any, **kwargs: Any) -> ResponseLike: ...
     def put(self, *args: Any, **kwargs: Any) -> ResponseLike: ...
     def post(self, *args: Any, **kwargs: Any) -> ResponseLike: ...
@@ -40,6 +42,15 @@ class LemmyAPI(Generic[T]):
         # Allow passing to httpx Client objects
         if hasattr(self.client, "base_url"):
             setattr(self.client, "base_url", url)
+
+    @property
+    def headers(self) -> dict[str, Any]:
+        """Get the base client headers (attached to every request)"""
+        return self.client.headers
+
+    @headers.setter
+    def headers(self, headers: dict[str, Any]) -> None:
+        self.client.headers = headers
 
     def GetSite(
         self,
