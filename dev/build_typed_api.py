@@ -96,8 +96,8 @@ class SchemaParser:
                 for type in allof['allOf']:
                     if refd := type.get("$ref"):
                         union.append(f'{self.convert_type(refd)}')
-            return f'{name} = list["{" | ".join(union)}"]'
-        return f'{name} = {self.convert_type(comp.get("type") or "dict[str, Any]", comp=comp)}'
+            return f'{name}: TypeAlias = "{" | ".join(union)}"'
+        return f'{name}: TypeAlias = {self.convert_type(comp.get("type") or "dict[str, Any]", comp=comp)}'
 
     def parse_enum(self, name: str, comp: Spec) -> str:
         header = f'class {name}({self.get_enum_type(comp["type"])}):'
@@ -127,7 +127,7 @@ class SchemaParser:
     def parse_schemas(self) -> str:
         parsed = 'from __future__ import annotations\n\n'
         parsed += 'from enum import Enum\n'
-        parsed += 'from typing import Any, TypedDict\n\n'
+        parsed += 'from typing import Any, TypeAlias, TypedDict\n\n'
         parsed += 'from typing_extensions import NotRequired\n'
         parsed += '\n'
 

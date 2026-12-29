@@ -1,42 +1,42 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, TypedDict
+from typing import Any, TypeAlias, TypedDict
 
 from typing_extensions import NotRequired
 
-SiteId = int
-DbUrl = str
-InstanceId = int
-LocalSiteId = int
-MultiCommunityId = int
-PersonId = int
-LanguageId = int
-TaglineId = int
-OAuthProviderId = int
-SensitiveString = str
-LocalUserId = int
-CommunityId = int
-PostId = int
-PaginationCursor = str
-ModlogId = int
-CommentId = int
-CommunityTagId = int
-CommunityTagsView = list["CommunityTag"]
-ResolveObjectView = list["PostView | CommentView | PersonView | CommunityView | MultiCommunityView"]
-CommunityReportId = int
-PostReportId = int
-CommentReportId = int
-PrivateMessageId = int
-PrivateMessageReportId = int
-PostCommentCombinedView = list["PostView | CommentView"]
-NotificationId = int
-NotificationData = list["CommentView | PostView | PrivateMessageView | ModlogView"]
-RegistrationApplicationId = int
-CustomEmojiId = int
-ActivityId = int
-ReportCombinedView = list["PostReportView | CommentReportView | PrivateMessageReportView | CommunityReportView"]
-InvitationId = int
+SiteId: TypeAlias = int
+DbUrl: TypeAlias = str
+InstanceId: TypeAlias = int
+LocalSiteId: TypeAlias = int
+MultiCommunityId: TypeAlias = int
+PersonId: TypeAlias = int
+LanguageId: TypeAlias = int
+TaglineId: TypeAlias = int
+OAuthProviderId: TypeAlias = int
+SensitiveString: TypeAlias = str
+LocalUserId: TypeAlias = int
+CommunityId: TypeAlias = int
+PostId: TypeAlias = int
+PaginationCursor: TypeAlias = str
+ModlogId: TypeAlias = int
+CommentId: TypeAlias = int
+CommunityTagId: TypeAlias = int
+CommunityTagsView: TypeAlias = list["CommunityTag"]
+ResolveObjectView: TypeAlias = "PostView | CommentView | PersonView | CommunityView | MultiCommunityView"
+CommunityReportId: TypeAlias = int
+PostReportId: TypeAlias = int
+CommentReportId: TypeAlias = int
+PrivateMessageId: TypeAlias = int
+PrivateMessageReportId: TypeAlias = int
+PostCommentCombinedView: TypeAlias = "PostView | CommentView"
+NotificationId: TypeAlias = int
+NotificationData: TypeAlias = "CommentView | PostView | PrivateMessageView | ModlogView"
+RegistrationApplicationId: TypeAlias = int
+CustomEmojiId: TypeAlias = int
+ActivityId: TypeAlias = int
+ReportCombinedView: TypeAlias = "PostReportView | CommentReportView | PrivateMessageReportView | CommunityReportView"
+InvitationId: TypeAlias = int
 
 
 class ListingType(str, Enum):
