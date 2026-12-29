@@ -29,7 +29,11 @@ T = TypeVar("T", bound=ClientLike)
 class LemmyAPI(Generic[T]):
     def __init__(self, client: T, base_url: str | None = None) -> None:
         self.client = client
-        self.base_url = base_url.rstrip("/") if base_url else None
+
+        # Allow httpx.Client base_url to bubble either way (arg takes precedence)
+        self.base_url = base_url.rstrip("/") if base_url else getattr(self.client, "base_url", None)
+        if hasattr(self.client, "base_url"):
+            setattr(self.client, "base_url", self.base_url)
 
     @property
     def url(self) -> str:
