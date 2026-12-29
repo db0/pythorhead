@@ -238,20 +238,20 @@ class SchemaParser:
         path = path.lstrip('/')
         parsed = ''
         parsed += f'        url = "/".join([self.url, "{path.rstrip("/")}"])\n'
-        parsed += '        params: dict[str, Any] | None = '
         if (params := self.get_request_params(req_info)):
-            parsed += '{\n'
+            parsed += '        params: dict[str, Any] | None = {\n'
             for p_name in params:
                 parsed += f'            "{p_name}": {p_name},\n'
             parsed += '        }\n'
-        else:
-            parsed += 'None\n'
-        parsed += '        data = '
-        if 'requestBody' in req_info:
-            parsed += 'kwargs\n'
-        else:
-            parsed += 'None\n'
-        parsed += f'        r = self.client.{method}(url=url, params=params, data=data)\n'
+        has_body = 'requestBody' in req_info
+        if has_body:
+            parsed += '        data = kwargs\n'
+        parsed += f'        r = self.client.{method}(url=url'
+        if params:
+            parsed += ', params=params'
+        if has_body:
+            parsed += ', data=data'
+        parsed += ')\n'
         parsed += '        r.raise_for_status()\n'
         parsed += '        return r.json()\n\n'
         return parsed
@@ -269,7 +269,8 @@ class SchemaParser:
         'class ClientLike(Protocol):\n'
         '    """Protocol that defines minimal interface for Client objects."""\n'
         '    def __init__(self, *args: Any, **kwargs: Any) -> None:\n'
-        '        self.headers: MutableMapping[str, str]\n\n'
+        '        self.headers: MutableMapping[str, str]\n'
+        '        self.cookies: MutableMapping[str, str]\n\n'
         '    def get(*args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         '    def put(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         '    def post(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
@@ -292,7 +293,7 @@ class SchemaParser:
         parsed += '    def __init__(self, client: T, base_url: str | None = None) -> None:\n'
         parsed += '        self.client = client\n\n'
         parsed += '        # Allow httpx.Client base_url to bubble either way (arg takes precedence)\n'
-        parsed += '        self.base_url = base_url.rstrip("/") if base_url else getattr(self.client, "base_url", None)\n'
+        parsed += '        self.base_url = base_url.rstrip("/") if base_url else str(getattr(self.client, "base_url", ""))\n'
         parsed += '        if hasattr(self.client, "base_url"):\n'
         parsed += '            setattr(self.client, "base_url", self.base_url)\n\n'
         parsed += '    @property\n'
@@ -312,6 +313,13 @@ class SchemaParser:
         parsed += '    @headers.setter\n'
         parsed += '    def headers(self, headers: MutableMapping[str, str]) -> None:\n'
         parsed += '        self.client.headers = headers\n\n'
+        parsed += '    @property\n'
+        parsed += '    def cookies(self) -> MutableMapping[str, str]:\n'
+        parsed += '        """Get the base client cookies (attached to every request)"""\n'
+        parsed += '        return self.client.cookies\n\n'
+        parsed += '    @cookies.setter\n'
+        parsed += '    def cookies(self, cookies: MutableMapping[str, str]) -> None:\n'
+        parsed += '        self.client.cookies = cookies\n\n'
         for path, path_info in self._schema['paths'].items():
             for method, req_info in path_info.items():
                 parsed += self.build_method_header(req_info)

@@ -17,6 +17,7 @@ class ClientLike(Protocol):
     """Protocol that defines minimal interface for Client objects."""
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         self.headers: MutableMapping[str, str]
+        self.cookies: MutableMapping[str, str]
 
     def get(*args: Any, **kwargs: Any) -> ResponseLike: ...
     def put(self, *args: Any, **kwargs: Any) -> ResponseLike: ...
@@ -33,7 +34,7 @@ class LemmyAPI(Generic[T]):
         self.client = client
 
         # Allow httpx.Client base_url to bubble either way (arg takes precedence)
-        self.base_url = base_url.rstrip("/") if base_url else getattr(self.client, "base_url", None)
+        self.base_url = base_url.rstrip("/") if base_url else str(getattr(self.client, "base_url", ""))
         if hasattr(self.client, "base_url"):
             setattr(self.client, "base_url", self.base_url)
 
@@ -58,6 +59,15 @@ class LemmyAPI(Generic[T]):
     def headers(self, headers: MutableMapping[str, str]) -> None:
         self.client.headers = headers
 
+    @property
+    def cookies(self) -> MutableMapping[str, str]:
+        """Get the base client cookies (attached to every request)"""
+        return self.client.cookies
+
+    @cookies.setter
+    def cookies(self, cookies: MutableMapping[str, str]) -> None:
+        self.client.cookies = cookies
+
     def GetSite(
         self,
     ) -> schemas.GetSiteResponse:
@@ -68,9 +78,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/site"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -85,9 +93,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/site"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -102,9 +109,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/site"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -121,9 +127,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/totp/generate"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -137,9 +141,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -154,9 +156,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -173,9 +174,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/settings/export"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -190,9 +189,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/settings/import"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -206,9 +204,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/login/list"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -222,9 +218,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/validate_auth"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -248,8 +242,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -264,9 +257,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/media"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -281,9 +273,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/image"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -298,9 +289,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/image"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -324,8 +314,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -344,9 +333,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/totp/edit"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -398,8 +386,7 @@ class LemmyAPI(Generic[T]):
             "community_id": community_id,
             "mod_person_id": mod_person_id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -458,8 +445,7 @@ class LemmyAPI(Generic[T]):
             "community_name": community_name,
             "community_id": community_id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -480,8 +466,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "q": q,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -496,9 +481,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -522,8 +506,7 @@ class LemmyAPI(Generic[T]):
             "name": name,
             "id": id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -538,9 +521,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -555,9 +537,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -603,8 +584,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -619,9 +599,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/follow"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -636,9 +615,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/unread_counts"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -668,8 +645,7 @@ class LemmyAPI(Generic[T]):
             "all_communities": all_communities,
             "unread_only": unread_only,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -684,9 +660,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/pending_follows/approve"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -701,9 +676,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/block/community"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -718,9 +692,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/remove"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -735,9 +708,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/transfer"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -752,9 +724,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/ban_user"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -769,9 +740,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/mod"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -795,8 +765,7 @@ class LemmyAPI(Generic[T]):
             "show_nsfw": show_nsfw,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -811,9 +780,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/report"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -828,9 +796,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/report/resolve"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -845,9 +812,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -871,8 +837,7 @@ class LemmyAPI(Generic[T]):
             "comment_id": comment_id,
             "id": id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -887,9 +852,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -904,9 +868,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -921,9 +884,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/mod_edit"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -938,9 +900,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/warn"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -955,9 +916,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/remove"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -972,9 +932,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/mark_as_read"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -989,9 +948,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/mark_as_read/many"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1006,9 +964,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/hide"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1023,9 +980,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/lock"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1040,9 +996,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/feature"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1125,8 +1080,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1141,9 +1095,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/like"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1170,8 +1123,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1186,9 +1138,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/save"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1203,9 +1154,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/report"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1220,9 +1170,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/report/resolve"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1243,8 +1192,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "url": url,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1259,9 +1207,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1276,9 +1223,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1293,9 +1239,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1316,8 +1261,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "id": id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1332,9 +1276,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment/remove"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1349,9 +1292,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment/lock"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1362,9 +1304,8 @@ class LemmyAPI(Generic[T]):
         """..."""
 
         url = "/".join([self.url, "api/v4/comment/like"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1391,8 +1332,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1407,9 +1347,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment/save"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1424,9 +1363,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment/distinguish"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1484,8 +1422,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1543,8 +1480,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1559,9 +1495,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment/warn"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1576,9 +1511,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment/report"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1593,9 +1527,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/comment/report/resolve"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1610,9 +1543,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/private_message"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1627,9 +1559,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/private_message"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1644,9 +1575,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/private_message"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1661,9 +1591,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/private_message/report"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1678,9 +1607,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/private_message/report/resolve"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1695,9 +1623,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/register"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1712,9 +1639,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/login"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1728,9 +1654,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/logout"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -1754,8 +1678,7 @@ class LemmyAPI(Generic[T]):
             "username": username,
             "person_id": person_id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1794,8 +1717,7 @@ class LemmyAPI(Generic[T]):
             "person_id": person_id,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1810,9 +1732,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/person/note"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1851,8 +1772,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1867,9 +1787,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/ban"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1899,8 +1818,7 @@ class LemmyAPI(Generic[T]):
             "page_cursor": page_cursor,
             "banned_only": banned_only,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -1915,9 +1833,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/block/person"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1931,9 +1848,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/get_captcha"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -1948,9 +1863,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/password/reset"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1965,9 +1879,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/password/change_after_reset"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -1981,9 +1894,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/notification/mark_as_read/all"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -1998,9 +1909,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/notification/mark_as_read"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2015,9 +1925,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/settings/save"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2032,9 +1941,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/password/change"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2049,9 +1957,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/email/change"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2084,8 +1991,7 @@ class LemmyAPI(Generic[T]):
             "unread_only": unread_only,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2100,9 +2006,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/email/verify"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2117,9 +2022,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/auth/email/resend_verification"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2149,8 +2053,7 @@ class LemmyAPI(Generic[T]):
             "search_term": search_term,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2174,8 +2077,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2199,8 +2101,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2230,8 +2131,7 @@ class LemmyAPI(Generic[T]):
             "like_type": like_type,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2246,9 +2146,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/add"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2275,8 +2174,7 @@ class LemmyAPI(Generic[T]):
             "page_cursor": page_cursor,
             "unread_only": unread_only,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2291,9 +2189,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/registration_application/approve"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2314,8 +2211,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "person_id": person_id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2330,9 +2226,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/purge/person"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2347,9 +2242,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/purge/community"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2364,9 +2258,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/purge/post"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2381,9 +2274,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/purge/comment"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2398,9 +2290,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/custom_emoji"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2415,9 +2306,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/custom_emoji"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2432,9 +2322,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/custom_emoji"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2455,8 +2344,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "category": category,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2471,9 +2359,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/tagline"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2488,9 +2375,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/tagline"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2505,9 +2391,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/tagline"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2531,8 +2416,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2547,9 +2431,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/tag"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2564,9 +2447,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/tag"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2581,9 +2463,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/tag"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2598,9 +2479,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/oauth_provider"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2615,9 +2495,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/oauth_provider"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2632,9 +2511,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/oauth_provider"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2649,9 +2527,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/oauth/authenticate"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2681,8 +2558,7 @@ class LemmyAPI(Generic[T]):
             "page_cursor": page_cursor,
             "domain_filter": domain_filter,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2728,8 +2604,7 @@ class LemmyAPI(Generic[T]):
             "type_": type_,
             "unresolved_only": unresolved_only,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -2744,9 +2619,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/block/instance/communities"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2761,9 +2635,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/block/instance/persons"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2778,9 +2651,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/instance/block"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2795,9 +2667,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/admin/instance/allow"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2812,9 +2683,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/avatar"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2828,9 +2698,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/avatar"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -2845,9 +2713,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/banner"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2861,9 +2728,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/banner"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -2901,9 +2766,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/icon"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2941,9 +2805,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/banner"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2958,9 +2821,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/site/icon"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -2974,9 +2836,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/site/icon"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -2991,9 +2851,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/site/banner"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3007,9 +2866,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/site/banner"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -3023,9 +2880,7 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/image/health"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -3035,9 +2890,7 @@ class LemmyAPI(Generic[T]):
         """..."""
 
         url = "/".join([self.url, "api/v4/account/donation_dialog_shown"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
 
@@ -3048,9 +2901,8 @@ class LemmyAPI(Generic[T]):
         """..."""
 
         url = "/".join([self.url, "api/v4/multi_community"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3061,9 +2913,8 @@ class LemmyAPI(Generic[T]):
         """..."""
 
         url = "/".join([self.url, "api/v4/multi_community"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3079,8 +2930,7 @@ class LemmyAPI(Generic[T]):
             "name": name,
             "id": id,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -3091,9 +2941,8 @@ class LemmyAPI(Generic[T]):
         """..."""
 
         url = "/".join([self.url, "api/v4/multi_community/entry"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3104,9 +2953,8 @@ class LemmyAPI(Generic[T]):
         """..."""
 
         url = "/".join([self.url, "api/v4/multi_community/entry"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3134,8 +2982,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -3146,9 +2993,8 @@ class LemmyAPI(Generic[T]):
         """..."""
 
         url = "/".join([self.url, "api/v4/multi_community/follow"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3163,9 +3009,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/community/notifications"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3180,9 +3025,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/post/notifications"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.put(url=url, params=params, data=data)
+        r = self.client.put(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3197,9 +3041,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/invite"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3214,9 +3057,8 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "api/v4/account/invite"])
-        params: dict[str, Any] | None = None
         data = kwargs
-        r = self.client.delete(url=url, params=params, data=data)
+        r = self.client.delete(url=url, data=data)
         r.raise_for_status()
         return r.json()
 
@@ -3240,8 +3082,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
 
@@ -3255,8 +3096,6 @@ class LemmyAPI(Generic[T]):
         """
 
         url = "/".join([self.url, "nodeinfo/2.1"])
-        params: dict[str, Any] | None = None
-        data = None
-        r = self.client.get(url=url, params=params, data=data)
+        r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
