@@ -305,5 +305,6 @@ def main():
     types_file.write_text(parser.parse_schemas())
     endpoint_file.write_text(parser.parse_endpoints())
 
+
 if __name__ == '__main__':
     main()
