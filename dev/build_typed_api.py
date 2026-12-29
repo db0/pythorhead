@@ -217,7 +217,7 @@ class SchemaParser:
             else:
                 parsed += '"""'
         else:
-            parsed += '        ...'
+            parsed += '        """..."""'
         parsed += '\n\n'
         return parsed
 

@@ -1342,7 +1342,7 @@ class LemmyAPI(Generic[T]):
         self,
         **kwargs: Unpack[schemas.CreateCommentLike],
     ) -> schemas.CommentResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/comment/like"])
         params: dict[str, Any] | None = None
@@ -3015,7 +3015,7 @@ class LemmyAPI(Generic[T]):
     def MarkDonationDialogShown(
         self,
     ) -> schemas.SuccessResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/account/donation_dialog_shown"])
         params: dict[str, Any] | None = None
@@ -3028,7 +3028,7 @@ class LemmyAPI(Generic[T]):
         self,
         **kwargs: Unpack[schemas.CreateMultiCommunity],
     ) -> schemas.MultiCommunityResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/multi_community"])
         params: dict[str, Any] | None = None
@@ -3041,7 +3041,7 @@ class LemmyAPI(Generic[T]):
         self,
         **kwargs: Unpack[schemas.EditMultiCommunity],
     ) -> schemas.MultiCommunityResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/multi_community"])
         params: dict[str, Any] | None = None
@@ -3055,7 +3055,7 @@ class LemmyAPI(Generic[T]):
         name: str | None = None,
         id: schemas.MultiCommunityId | None = None,
     ) -> schemas.GetMultiCommunityResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/multi_community"])
         params: dict[str, Any] | None = {
@@ -3071,7 +3071,7 @@ class LemmyAPI(Generic[T]):
         self,
         **kwargs: Unpack[schemas.CreateOrDeleteMultiCommunityEntry],
     ) -> schemas.CommunityResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/multi_community/entry"])
         params: dict[str, Any] | None = None
@@ -3084,7 +3084,7 @@ class LemmyAPI(Generic[T]):
         self,
         **kwargs: Unpack[schemas.CreateOrDeleteMultiCommunityEntry],
     ) -> schemas.SuccessResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/multi_community/entry"])
         params: dict[str, Any] | None = None
@@ -3104,7 +3104,7 @@ class LemmyAPI(Generic[T]):
         sort: schemas.MultiCommunitySortType | None = None,
         type_: schemas.MultiCommunityListingType | None = None,
     ) -> schemas.PagedResponse_MultiCommunityView_:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/multi_community/list"])
         params: dict[str, Any] | None = {
@@ -3126,7 +3126,7 @@ class LemmyAPI(Generic[T]):
         self,
         **kwargs: Unpack[schemas.FollowMultiCommunity],
     ) -> schemas.MultiCommunityResponse:
-        ...
+        """..."""
 
         url = "/".join([self.url, "api/v4/multi_community/follow"])
         params: dict[str, Any] | None = None
