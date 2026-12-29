@@ -2,7 +2,7 @@ from typing import Final, TypeVar
 
 import schemas
 from endpoints import ClientLike, LemmyAPI
-from httpx import Client
+from requests import Session
 
 T = TypeVar('T', bound=ClientLike)
 
@@ -20,7 +20,7 @@ class Lemmy:
     ) -> None:
         url = url.rstrip('/')
         self._allowed_versions = ['v4', 'v3', 'v2']
-        client = Client(base_url=url)
+        client = Session()
         self.api = self._get_api(url, client)
         self.version: Final = self.api.version
 
@@ -41,7 +41,7 @@ class Lemmy:
     def _get_api(self, url: str, client: T) -> LemmyAPI[T]:
         for version in self._allowed_versions:
             try:
-                api = LemmyAPI(client, version=version)
+                api = LemmyAPI(client, base_url=url, version=version)
                 # Check a public endpoint with the current version
                 # to see if we get a 200
                 api.GetSite()
