@@ -236,8 +236,15 @@ class SchemaParser:
 
     def build_method_body(self, method: str, path: str, req_info: dict[str, Any]) -> str:
         path = path.lstrip('/')
+        path_parts = path.split('/')
+        # make api version formattable
+        version_formatter = ''
+        if path_parts[1].startswith('v'):
+            version_formatter = '.format(version=self.version)'
+            path_parts[1] = '{version}'
+        path = '/'.join(path_parts)
         parsed = ''
-        parsed += f'        url = "/".join([self.url, "{path.rstrip("/")}"])\n'
+        parsed += f'        url = "/".join([self.url, "{path.rstrip("/")}"{version_formatter}])\n'
         if (params := self.get_request_params(req_info)):
             parsed += '        params: dict[str, Any] | None = {\n'
             for p_name in params:
@@ -250,7 +257,7 @@ class SchemaParser:
         if params:
             parsed += ', params=params'
         if has_body:
-            parsed += ', data=data'
+            parsed += ', json=data'
         parsed += ')\n'
         parsed += '        r.raise_for_status()\n'
         parsed += '        return r.json()\n\n'
@@ -290,8 +297,9 @@ class SchemaParser:
         parsed += '\n\n'
         parsed += 'T = TypeVar("T", bound=ClientLike)\n\n\n'
         parsed += 'class LemmyAPI(Generic[T]):\n'
-        parsed += '    def __init__(self, client: T, base_url: str | None = None) -> None:\n'
-        parsed += '        self.client = client\n\n'
+        parsed += '    def __init__(self, client: T, base_url: str | None = None, version: str | None = None) -> None:\n'
+        parsed += '        self.client = client\n'
+        parsed += '        self.version = version or "v4"\n\n'
         parsed += '        # Allow httpx.Client base_url to bubble either way (arg takes precedence)\n'
         parsed += '        self.base_url = base_url.rstrip("/") if base_url else str(getattr(self.client, "base_url", ""))\n'
         parsed += '        if hasattr(self.client, "base_url"):\n'
@@ -332,10 +340,11 @@ class SchemaParser:
 
 def main():
     # TODO: Pull open api spec from a trusted source and allow building for multiple api versions
-    spec_path = Path('api_spec/main/openapi.yaml')
+    here = Path(__file__).parent
+    spec_path = here / 'api_spec/main/openapi.yaml'
     parser = SchemaParser(spec_path)
-    types_file = Path('schemas.py')
-    endpoint_file = Path('endpoints.py')
+    types_file = here / 'schemas.py'
+    endpoint_file = here / 'endpoints.py'
     types_file.write_text(parser.parse_schemas())
     endpoint_file.write_text(parser.parse_endpoints())
 

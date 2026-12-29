@@ -30,8 +30,9 @@ T = TypeVar("T", bound=ClientLike)
 
 
 class LemmyAPI(Generic[T]):
-    def __init__(self, client: T, base_url: str | None = None) -> None:
+    def __init__(self, client: T, base_url: str | None = None, version: str | None = None) -> None:
         self.client = client
+        self.version = version or "v4"
 
         # Allow httpx.Client base_url to bubble either way (arg takes precedence)
         self.base_url = base_url.rstrip("/") if base_url else str(getattr(self.client, "base_url", ""))
@@ -77,7 +78,7 @@ class LemmyAPI(Generic[T]):
             schemas.GetSiteResponse
         """
 
-        url = "/".join([self.url, "api/v4/site"])
+        url = "/".join([self.url, "api/{version}/site".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -92,9 +93,9 @@ class LemmyAPI(Generic[T]):
             schemas.SiteResponse
         """
 
-        url = "/".join([self.url, "api/v4/site"])
+        url = "/".join([self.url, "api/{version}/site".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -108,9 +109,9 @@ class LemmyAPI(Generic[T]):
             schemas.SiteResponse
         """
 
-        url = "/".join([self.url, "api/v4/site"])
+        url = "/".join([self.url, "api/{version}/site".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -126,7 +127,7 @@ class LemmyAPI(Generic[T]):
             schemas.GenerateTotpSecretResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/totp/generate"])
+        url = "/".join([self.url, "api/{version}/account/auth/totp/generate".format(version=self.version)])
         r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
@@ -140,7 +141,7 @@ class LemmyAPI(Generic[T]):
             schemas.MyUserInfo
         """
 
-        url = "/".join([self.url, "api/v4/account"])
+        url = "/".join([self.url, "api/{version}/account".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -155,9 +156,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account"])
+        url = "/".join([self.url, "api/{version}/account".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -173,7 +174,7 @@ class LemmyAPI(Generic[T]):
             str
         """
 
-        url = "/".join([self.url, "api/v4/account/settings/export"])
+        url = "/".join([self.url, "api/{version}/account/settings/export".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -188,9 +189,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/settings/import"])
+        url = "/".join([self.url, "api/{version}/account/settings/import".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -203,7 +204,7 @@ class LemmyAPI(Generic[T]):
             schemas.ListLoginsResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/login/list"])
+        url = "/".join([self.url, "api/{version}/account/login/list".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -217,7 +218,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/validate_auth"])
+        url = "/".join([self.url, "api/{version}/account/validate_auth".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -237,7 +238,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_LocalImageView_
         """
 
-        url = "/".join([self.url, "api/v4/account/media/list"])
+        url = "/".join([self.url, "api/{version}/account/media/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -256,9 +257,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/media"])
+        url = "/".join([self.url, "api/{version}/account/media".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -272,9 +273,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/image"])
+        url = "/".join([self.url, "api/{version}/image".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -288,9 +289,9 @@ class LemmyAPI(Generic[T]):
             schemas.UploadImageResponse
         """
 
-        url = "/".join([self.url, "api/v4/image"])
+        url = "/".join([self.url, "api/{version}/image".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -309,7 +310,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_LocalImageView_
         """
 
-        url = "/".join([self.url, "api/v4/image/list"])
+        url = "/".join([self.url, "api/{version}/image/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -332,9 +333,9 @@ class LemmyAPI(Generic[T]):
             schemas.EditTotpResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/totp/edit"])
+        url = "/".join([self.url, "api/{version}/account/auth/totp/edit".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -372,7 +373,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_ModlogView_
         """
 
-        url = "/".join([self.url, "api/v4/modlog"])
+        url = "/".join([self.url, "api/{version}/modlog".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -429,7 +430,7 @@ class LemmyAPI(Generic[T]):
             schemas.SearchResponse
         """
 
-        url = "/".join([self.url, "api/v4/search"])
+        url = "/".join([self.url, "api/{version}/search".format(version=self.version)])
         params: dict[str, Any] | None = {
             "search_term": search_term,
             "limit": limit,
@@ -462,7 +463,7 @@ class LemmyAPI(Generic[T]):
             schemas.ResolveObjectView
         """
 
-        url = "/".join([self.url, "api/v4/resolve_object"])
+        url = "/".join([self.url, "api/{version}/resolve_object".format(version=self.version)])
         params: dict[str, Any] | None = {
             "q": q,
         }
@@ -480,9 +481,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community"])
+        url = "/".join([self.url, "api/{version}/community".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -501,7 +502,7 @@ class LemmyAPI(Generic[T]):
             schemas.GetCommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community"])
+        url = "/".join([self.url, "api/{version}/community".format(version=self.version)])
         params: dict[str, Any] | None = {
             "name": name,
             "id": id,
@@ -520,9 +521,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community"])
+        url = "/".join([self.url, "api/{version}/community".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -536,9 +537,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community"])
+        url = "/".join([self.url, "api/{version}/community".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -572,7 +573,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_CommunityView_
         """
 
-        url = "/".join([self.url, "api/v4/community/list"])
+        url = "/".join([self.url, "api/{version}/community/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -598,9 +599,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/follow"])
+        url = "/".join([self.url, "api/{version}/community/follow".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -614,7 +615,7 @@ class LemmyAPI(Generic[T]):
             schemas.UnreadCountsResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/unread_counts"])
+        url = "/".join([self.url, "api/{version}/account/unread_counts".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -638,7 +639,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PendingFollowerView_
         """
 
-        url = "/".join([self.url, "api/v4/community/pending_follows/list"])
+        url = "/".join([self.url, "api/{version}/community/pending_follows/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -659,9 +660,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/pending_follows/approve"])
+        url = "/".join([self.url, "api/{version}/community/pending_follows/approve".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -675,9 +676,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/block/community"])
+        url = "/".join([self.url, "api/{version}/account/block/community".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -691,9 +692,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/remove"])
+        url = "/".join([self.url, "api/{version}/community/remove".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -707,9 +708,9 @@ class LemmyAPI(Generic[T]):
             schemas.GetCommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/transfer"])
+        url = "/".join([self.url, "api/{version}/community/transfer".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -723,9 +724,9 @@ class LemmyAPI(Generic[T]):
             schemas.PersonResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/ban_user"])
+        url = "/".join([self.url, "api/{version}/community/ban_user".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -739,9 +740,9 @@ class LemmyAPI(Generic[T]):
             schemas.AddModToCommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/mod"])
+        url = "/".join([self.url, "api/{version}/community/mod".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -760,7 +761,7 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/random"])
+        url = "/".join([self.url, "api/{version}/community/random".format(version=self.version)])
         params: dict[str, Any] | None = {
             "show_nsfw": show_nsfw,
             "type_": type_,
@@ -779,9 +780,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/report"])
+        url = "/".join([self.url, "api/{version}/community/report".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -795,9 +796,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/report/resolve"])
+        url = "/".join([self.url, "api/{version}/community/report/resolve".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -811,9 +812,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post"])
+        url = "/".join([self.url, "api/{version}/post".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -832,7 +833,7 @@ class LemmyAPI(Generic[T]):
             schemas.GetPostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post"])
+        url = "/".join([self.url, "api/{version}/post".format(version=self.version)])
         params: dict[str, Any] | None = {
             "comment_id": comment_id,
             "id": id,
@@ -851,9 +852,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post"])
+        url = "/".join([self.url, "api/{version}/post".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -867,9 +868,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post"])
+        url = "/".join([self.url, "api/{version}/post".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -883,9 +884,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/mod_edit"])
+        url = "/".join([self.url, "api/{version}/post/mod_edit".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -899,9 +900,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/warn"])
+        url = "/".join([self.url, "api/{version}/post/warn".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -915,9 +916,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/remove"])
+        url = "/".join([self.url, "api/{version}/post/remove".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -931,9 +932,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/mark_as_read"])
+        url = "/".join([self.url, "api/{version}/post/mark_as_read".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -947,9 +948,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/mark_as_read/many"])
+        url = "/".join([self.url, "api/{version}/post/mark_as_read/many".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -963,9 +964,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/hide"])
+        url = "/".join([self.url, "api/{version}/post/hide".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -979,9 +980,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/lock"])
+        url = "/".join([self.url, "api/{version}/post/lock".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -995,9 +996,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/feature"])
+        url = "/".join([self.url, "api/{version}/post/feature".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1056,7 +1057,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PostView_
         """
 
-        url = "/".join([self.url, "api/v4/post/list"])
+        url = "/".join([self.url, "api/{version}/post/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -1094,9 +1095,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/like"])
+        url = "/".join([self.url, "api/{version}/post/like".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1117,7 +1118,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_VoteView_
         """
 
-        url = "/".join([self.url, "api/v4/post/like/list"])
+        url = "/".join([self.url, "api/{version}/post/like/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "post_id": post_id,
             "limit": limit,
@@ -1137,9 +1138,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/save"])
+        url = "/".join([self.url, "api/{version}/post/save".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1153,9 +1154,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/report"])
+        url = "/".join([self.url, "api/{version}/post/report".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1169,9 +1170,9 @@ class LemmyAPI(Generic[T]):
             schemas.PostReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/report/resolve"])
+        url = "/".join([self.url, "api/{version}/post/report/resolve".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1188,7 +1189,7 @@ class LemmyAPI(Generic[T]):
             schemas.GetSiteMetadataResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/site_metadata"])
+        url = "/".join([self.url, "api/{version}/post/site_metadata".format(version=self.version)])
         params: dict[str, Any] | None = {
             "url": url,
         }
@@ -1206,9 +1207,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment"])
+        url = "/".join([self.url, "api/{version}/comment".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1222,9 +1223,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment"])
+        url = "/".join([self.url, "api/{version}/comment".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1238,9 +1239,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment"])
+        url = "/".join([self.url, "api/{version}/comment".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1257,7 +1258,7 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment"])
+        url = "/".join([self.url, "api/{version}/comment".format(version=self.version)])
         params: dict[str, Any] | None = {
             "id": id,
         }
@@ -1275,9 +1276,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment/remove"])
+        url = "/".join([self.url, "api/{version}/comment/remove".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1291,9 +1292,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment/lock"])
+        url = "/".join([self.url, "api/{version}/comment/lock".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1303,9 +1304,9 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.CommentResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/comment/like"])
+        url = "/".join([self.url, "api/{version}/comment/like".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1326,7 +1327,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_VoteView_
         """
 
-        url = "/".join([self.url, "api/v4/comment/like/list"])
+        url = "/".join([self.url, "api/{version}/comment/like/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "comment_id": comment_id,
             "limit": limit,
@@ -1346,9 +1347,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment/save"])
+        url = "/".join([self.url, "api/{version}/comment/save".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1362,9 +1363,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment/distinguish"])
+        url = "/".join([self.url, "api/{version}/comment/distinguish".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1406,7 +1407,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_CommentView_
         """
 
-        url = "/".join([self.url, "api/v4/comment/list"])
+        url = "/".join([self.url, "api/{version}/comment/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "search_term": search_term,
             "parent_id": parent_id,
@@ -1464,7 +1465,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_CommentSlimView_
         """
 
-        url = "/".join([self.url, "api/v4/comment/list/slim"])
+        url = "/".join([self.url, "api/{version}/comment/list/slim".format(version=self.version)])
         params: dict[str, Any] | None = {
             "search_term": search_term,
             "parent_id": parent_id,
@@ -1494,9 +1495,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment/warn"])
+        url = "/".join([self.url, "api/{version}/comment/warn".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1510,9 +1511,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment/report"])
+        url = "/".join([self.url, "api/{version}/comment/report".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1526,9 +1527,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommentReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/comment/report/resolve"])
+        url = "/".join([self.url, "api/{version}/comment/report/resolve".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1542,9 +1543,9 @@ class LemmyAPI(Generic[T]):
             schemas.PrivateMessageResponse
         """
 
-        url = "/".join([self.url, "api/v4/private_message"])
+        url = "/".join([self.url, "api/{version}/private_message".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1558,9 +1559,9 @@ class LemmyAPI(Generic[T]):
             schemas.PrivateMessageResponse
         """
 
-        url = "/".join([self.url, "api/v4/private_message"])
+        url = "/".join([self.url, "api/{version}/private_message".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1574,9 +1575,9 @@ class LemmyAPI(Generic[T]):
             schemas.PrivateMessageResponse
         """
 
-        url = "/".join([self.url, "api/v4/private_message"])
+        url = "/".join([self.url, "api/{version}/private_message".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1590,9 +1591,9 @@ class LemmyAPI(Generic[T]):
             schemas.PrivateMessageReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/private_message/report"])
+        url = "/".join([self.url, "api/{version}/private_message/report".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1606,9 +1607,9 @@ class LemmyAPI(Generic[T]):
             schemas.PrivateMessageReportResponse
         """
 
-        url = "/".join([self.url, "api/v4/private_message/report/resolve"])
+        url = "/".join([self.url, "api/{version}/private_message/report/resolve".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1622,9 +1623,9 @@ class LemmyAPI(Generic[T]):
             schemas.LoginResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/register"])
+        url = "/".join([self.url, "api/{version}/account/auth/register".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1638,9 +1639,9 @@ class LemmyAPI(Generic[T]):
             schemas.LoginResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/login"])
+        url = "/".join([self.url, "api/{version}/account/auth/login".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1653,7 +1654,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/logout"])
+        url = "/".join([self.url, "api/{version}/account/auth/logout".format(version=self.version)])
         r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
@@ -1673,7 +1674,7 @@ class LemmyAPI(Generic[T]):
             schemas.GetPersonDetailsResponse
         """
 
-        url = "/".join([self.url, "api/v4/person"])
+        url = "/".join([self.url, "api/{version}/person".format(version=self.version)])
         params: dict[str, Any] | None = {
             "username": username,
             "person_id": person_id,
@@ -1707,7 +1708,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PostCommentCombinedView_
         """
 
-        url = "/".join([self.url, "api/v4/person/content"])
+        url = "/".join([self.url, "api/{version}/person/content".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -1731,9 +1732,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/person/note"])
+        url = "/".join([self.url, "api/{version}/person/note".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1762,7 +1763,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PersonView_
         """
 
-        url = "/".join([self.url, "api/v4/person/list"])
+        url = "/".join([self.url, "api/{version}/person/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -1786,9 +1787,9 @@ class LemmyAPI(Generic[T]):
             schemas.PersonResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/ban"])
+        url = "/".join([self.url, "api/{version}/admin/ban".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1811,7 +1812,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_LocalUserView_
         """
 
-        url = "/".join([self.url, "api/v4/admin/users"])
+        url = "/".join([self.url, "api/{version}/admin/users".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "sort": sort,
@@ -1832,9 +1833,9 @@ class LemmyAPI(Generic[T]):
             schemas.PersonResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/block/person"])
+        url = "/".join([self.url, "api/{version}/account/block/person".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1847,7 +1848,7 @@ class LemmyAPI(Generic[T]):
             schemas.GetCaptchaResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/get_captcha"])
+        url = "/".join([self.url, "api/{version}/account/auth/get_captcha".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -1862,9 +1863,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/password/reset"])
+        url = "/".join([self.url, "api/{version}/account/auth/password/reset".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1878,9 +1879,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/password/change_after_reset"])
+        url = "/".join([self.url, "api/{version}/account/auth/password/change_after_reset".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1893,7 +1894,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/notification/mark_as_read/all"])
+        url = "/".join([self.url, "api/{version}/account/notification/mark_as_read/all".format(version=self.version)])
         r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
@@ -1908,9 +1909,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/notification/mark_as_read"])
+        url = "/".join([self.url, "api/{version}/account/notification/mark_as_read".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1924,9 +1925,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/settings/save"])
+        url = "/".join([self.url, "api/{version}/account/settings/save".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1940,9 +1941,9 @@ class LemmyAPI(Generic[T]):
             schemas.LoginResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/password/change"])
+        url = "/".join([self.url, "api/{version}/account/auth/password/change".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1956,9 +1957,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/email/change"])
+        url = "/".join([self.url, "api/{version}/account/auth/email/change".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -1983,7 +1984,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_NotificationView_
         """
 
-        url = "/".join([self.url, "api/v4/account/notification/list"])
+        url = "/".join([self.url, "api/{version}/account/notification/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2005,9 +2006,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/email/verify"])
+        url = "/".join([self.url, "api/{version}/account/auth/email/verify".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2021,9 +2022,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/auth/email/resend_verification"])
+        url = "/".join([self.url, "api/{version}/account/auth/email/resend_verification".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2046,7 +2047,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PostCommentCombinedView_
         """
 
-        url = "/".join([self.url, "api/v4/account/saved"])
+        url = "/".join([self.url, "api/{version}/account/saved".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2072,7 +2073,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PostView_
         """
 
-        url = "/".join([self.url, "api/v4/account/read"])
+        url = "/".join([self.url, "api/{version}/account/read".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2096,7 +2097,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PostView_
         """
 
-        url = "/".join([self.url, "api/v4/account/hidden"])
+        url = "/".join([self.url, "api/{version}/account/hidden".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2124,7 +2125,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_PostCommentCombinedView_
         """
 
-        url = "/".join([self.url, "api/v4/account/liked"])
+        url = "/".join([self.url, "api/{version}/account/liked".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2145,9 +2146,9 @@ class LemmyAPI(Generic[T]):
             schemas.AddAdminResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/add"])
+        url = "/".join([self.url, "api/{version}/admin/add".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2168,7 +2169,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_RegistrationApplicationView_
         """
 
-        url = "/".join([self.url, "api/v4/admin/registration_application/list"])
+        url = "/".join([self.url, "api/{version}/admin/registration_application/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2188,9 +2189,9 @@ class LemmyAPI(Generic[T]):
             schemas.RegistrationApplicationResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/registration_application/approve"])
+        url = "/".join([self.url, "api/{version}/admin/registration_application/approve".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2207,7 +2208,7 @@ class LemmyAPI(Generic[T]):
             schemas.RegistrationApplicationResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/registration_application"])
+        url = "/".join([self.url, "api/{version}/admin/registration_application".format(version=self.version)])
         params: dict[str, Any] | None = {
             "person_id": person_id,
         }
@@ -2225,9 +2226,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/purge/person"])
+        url = "/".join([self.url, "api/{version}/admin/purge/person".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2241,9 +2242,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/purge/community"])
+        url = "/".join([self.url, "api/{version}/admin/purge/community".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2257,9 +2258,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/purge/post"])
+        url = "/".join([self.url, "api/{version}/admin/purge/post".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2273,9 +2274,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/purge/comment"])
+        url = "/".join([self.url, "api/{version}/admin/purge/comment".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2289,9 +2290,9 @@ class LemmyAPI(Generic[T]):
             schemas.CustomEmojiResponse
         """
 
-        url = "/".join([self.url, "api/v4/custom_emoji"])
+        url = "/".join([self.url, "api/{version}/custom_emoji".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2305,9 +2306,9 @@ class LemmyAPI(Generic[T]):
             schemas.CustomEmojiResponse
         """
 
-        url = "/".join([self.url, "api/v4/custom_emoji"])
+        url = "/".join([self.url, "api/{version}/custom_emoji".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2321,9 +2322,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/custom_emoji"])
+        url = "/".join([self.url, "api/{version}/custom_emoji".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2340,7 +2341,7 @@ class LemmyAPI(Generic[T]):
             schemas.ListCustomEmojisResponse
         """
 
-        url = "/".join([self.url, "api/v4/custom_emoji/list"])
+        url = "/".join([self.url, "api/{version}/custom_emoji/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "category": category,
         }
@@ -2358,9 +2359,9 @@ class LemmyAPI(Generic[T]):
             schemas.TaglineResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/tagline"])
+        url = "/".join([self.url, "api/{version}/admin/tagline".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2374,9 +2375,9 @@ class LemmyAPI(Generic[T]):
             schemas.TaglineResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/tagline"])
+        url = "/".join([self.url, "api/{version}/admin/tagline".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2390,9 +2391,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/tagline"])
+        url = "/".join([self.url, "api/{version}/admin/tagline".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2411,7 +2412,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_Tagline_
         """
 
-        url = "/".join([self.url, "api/v4/admin/tagline/list"])
+        url = "/".join([self.url, "api/{version}/admin/tagline/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2430,9 +2431,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityTag
         """
 
-        url = "/".join([self.url, "api/v4/community/tag"])
+        url = "/".join([self.url, "api/{version}/community/tag".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2446,9 +2447,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityTag
         """
 
-        url = "/".join([self.url, "api/v4/community/tag"])
+        url = "/".join([self.url, "api/{version}/community/tag".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2462,9 +2463,9 @@ class LemmyAPI(Generic[T]):
             schemas.CommunityTag
         """
 
-        url = "/".join([self.url, "api/v4/community/tag"])
+        url = "/".join([self.url, "api/{version}/community/tag".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2478,9 +2479,9 @@ class LemmyAPI(Generic[T]):
             schemas.AdminOAuthProvider
         """
 
-        url = "/".join([self.url, "api/v4/oauth_provider"])
+        url = "/".join([self.url, "api/{version}/oauth_provider".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2494,9 +2495,9 @@ class LemmyAPI(Generic[T]):
             schemas.AdminOAuthProvider
         """
 
-        url = "/".join([self.url, "api/v4/oauth_provider"])
+        url = "/".join([self.url, "api/{version}/oauth_provider".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2510,9 +2511,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/oauth_provider"])
+        url = "/".join([self.url, "api/{version}/oauth_provider".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2526,9 +2527,9 @@ class LemmyAPI(Generic[T]):
             schemas.LoginResponse
         """
 
-        url = "/".join([self.url, "api/v4/oauth/authenticate"])
+        url = "/".join([self.url, "api/{version}/oauth/authenticate".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2551,7 +2552,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_FederatedInstanceView_
         """
 
-        url = "/".join([self.url, "api/v4/federated_instances"])
+        url = "/".join([self.url, "api/{version}/federated_instances".format(version=self.version)])
         params: dict[str, Any] | None = {
             "kind": kind,
             "limit": limit,
@@ -2592,7 +2593,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_ReportCombinedView_
         """
 
-        url = "/".join([self.url, "api/v4/report/list"])
+        url = "/".join([self.url, "api/{version}/report/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "my_reports_only": my_reports_only,
             "show_community_rule_violations": show_community_rule_violations,
@@ -2618,9 +2619,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/block/instance/communities"])
+        url = "/".join([self.url, "api/{version}/account/block/instance/communities".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2634,9 +2635,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/block/instance/persons"])
+        url = "/".join([self.url, "api/{version}/account/block/instance/persons".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2650,9 +2651,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/instance/block"])
+        url = "/".join([self.url, "api/{version}/admin/instance/block".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2666,9 +2667,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/admin/instance/allow"])
+        url = "/".join([self.url, "api/{version}/admin/instance/allow".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2682,9 +2683,9 @@ class LemmyAPI(Generic[T]):
             schemas.UploadImageResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/avatar"])
+        url = "/".join([self.url, "api/{version}/account/avatar".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2697,7 +2698,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/avatar"])
+        url = "/".join([self.url, "api/{version}/account/avatar".format(version=self.version)])
         r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
@@ -2712,9 +2713,9 @@ class LemmyAPI(Generic[T]):
             schemas.UploadImageResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/banner"])
+        url = "/".join([self.url, "api/{version}/account/banner".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2727,7 +2728,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/banner"])
+        url = "/".join([self.url, "api/{version}/account/banner".format(version=self.version)])
         r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
@@ -2746,12 +2747,12 @@ class LemmyAPI(Generic[T]):
             schemas.UploadImageResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/icon"])
+        url = "/".join([self.url, "api/{version}/community/icon".format(version=self.version)])
         params: dict[str, Any] | None = {
             "id": id,
         }
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, params=params, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2765,9 +2766,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/icon"])
+        url = "/".join([self.url, "api/{version}/community/icon".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2785,12 +2786,12 @@ class LemmyAPI(Generic[T]):
             schemas.UploadImageResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/banner"])
+        url = "/".join([self.url, "api/{version}/community/banner".format(version=self.version)])
         params: dict[str, Any] | None = {
             "id": id,
         }
         data = kwargs
-        r = self.client.post(url=url, params=params, data=data)
+        r = self.client.post(url=url, params=params, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2804,9 +2805,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/banner"])
+        url = "/".join([self.url, "api/{version}/community/banner".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2820,9 +2821,9 @@ class LemmyAPI(Generic[T]):
             schemas.UploadImageResponse
         """
 
-        url = "/".join([self.url, "api/v4/site/icon"])
+        url = "/".join([self.url, "api/{version}/site/icon".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2835,7 +2836,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/site/icon"])
+        url = "/".join([self.url, "api/{version}/site/icon".format(version=self.version)])
         r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
@@ -2850,9 +2851,9 @@ class LemmyAPI(Generic[T]):
             schemas.UploadImageResponse
         """
 
-        url = "/".join([self.url, "api/v4/site/banner"])
+        url = "/".join([self.url, "api/{version}/site/banner".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2865,7 +2866,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/site/banner"])
+        url = "/".join([self.url, "api/{version}/site/banner".format(version=self.version)])
         r = self.client.delete(url=url)
         r.raise_for_status()
         return r.json()
@@ -2879,7 +2880,7 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/image/health"])
+        url = "/".join([self.url, "api/{version}/image/health".format(version=self.version)])
         r = self.client.get(url=url)
         r.raise_for_status()
         return r.json()
@@ -2889,7 +2890,7 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.SuccessResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/account/donation_dialog_shown"])
+        url = "/".join([self.url, "api/{version}/account/donation_dialog_shown".format(version=self.version)])
         r = self.client.post(url=url)
         r.raise_for_status()
         return r.json()
@@ -2900,9 +2901,9 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.MultiCommunityResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/multi_community"])
+        url = "/".join([self.url, "api/{version}/multi_community".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2912,9 +2913,9 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.MultiCommunityResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/multi_community"])
+        url = "/".join([self.url, "api/{version}/multi_community".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2925,7 +2926,7 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.GetMultiCommunityResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/multi_community"])
+        url = "/".join([self.url, "api/{version}/multi_community".format(version=self.version)])
         params: dict[str, Any] | None = {
             "name": name,
             "id": id,
@@ -2940,9 +2941,9 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.CommunityResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/multi_community/entry"])
+        url = "/".join([self.url, "api/{version}/multi_community/entry".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2952,9 +2953,9 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.SuccessResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/multi_community/entry"])
+        url = "/".join([self.url, "api/{version}/multi_community/entry".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -2971,7 +2972,7 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.PagedResponse_MultiCommunityView_:
         """..."""
 
-        url = "/".join([self.url, "api/v4/multi_community/list"])
+        url = "/".join([self.url, "api/{version}/multi_community/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
@@ -2992,9 +2993,9 @@ class LemmyAPI(Generic[T]):
     ) -> schemas.MultiCommunityResponse:
         """..."""
 
-        url = "/".join([self.url, "api/v4/multi_community/follow"])
+        url = "/".join([self.url, "api/{version}/multi_community/follow".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -3008,9 +3009,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/community/notifications"])
+        url = "/".join([self.url, "api/{version}/community/notifications".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -3024,9 +3025,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/post/notifications"])
+        url = "/".join([self.url, "api/{version}/post/notifications".format(version=self.version)])
         data = kwargs
-        r = self.client.put(url=url, data=data)
+        r = self.client.put(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -3040,9 +3041,9 @@ class LemmyAPI(Generic[T]):
             schemas.CreateInvitationResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/invite"])
+        url = "/".join([self.url, "api/{version}/account/invite".format(version=self.version)])
         data = kwargs
-        r = self.client.post(url=url, data=data)
+        r = self.client.post(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -3056,9 +3057,9 @@ class LemmyAPI(Generic[T]):
             schemas.SuccessResponse
         """
 
-        url = "/".join([self.url, "api/v4/account/invite"])
+        url = "/".join([self.url, "api/{version}/account/invite".format(version=self.version)])
         data = kwargs
-        r = self.client.delete(url=url, data=data)
+        r = self.client.delete(url=url, json=data)
         r.raise_for_status()
         return r.json()
 
@@ -3077,7 +3078,7 @@ class LemmyAPI(Generic[T]):
             schemas.PagedResponse_LocalUserInvite_
         """
 
-        url = "/".join([self.url, "api/v4/account/invite/list"])
+        url = "/".join([self.url, "api/{version}/account/invite/list".format(version=self.version)])
         params: dict[str, Any] | None = {
             "limit": limit,
             "page_cursor": page_cursor,
