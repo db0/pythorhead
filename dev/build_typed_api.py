@@ -268,7 +268,8 @@ class SchemaParser:
         return (
         'class ClientLike(Protocol):\n'
         '    """Protocol that defines minimal interface for Client objects."""\n'
-        '    headers: dict[str, Any]\n\n'
+        '    def __init__(self, *args: Any, **kwargs: Any) -> None:\n'
+        '        self.headers: MutableMapping[str, str]\n\n'
         '    def get(*args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         '    def put(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         '    def post(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
@@ -278,6 +279,7 @@ class SchemaParser:
 
     def parse_endpoints(self) -> str:
         parsed = 'from __future__ import annotations\n\n'
+        parsed += 'from collections.abc import MutableMapping\n'
         parsed += 'from typing import Any, Generic, Protocol, TypeVar\n\n'
         parsed += 'import schemas\n'
         parsed += 'from typing_extensions import Unpack\n\n\n'
@@ -304,11 +306,11 @@ class SchemaParser:
         parsed += '        if hasattr(self.client, "base_url"):\n'
         parsed += '            setattr(self.client, "base_url", url)\n\n'
         parsed += '    @property\n'
-        parsed += '    def headers(self) -> dict[str, Any]:\n'
+        parsed += '    def headers(self) -> MutableMapping[str, str]:\n'
         parsed += '        """Get the base client headers (attached to every request)"""\n'
         parsed += '        return self.client.headers\n\n'
         parsed += '    @headers.setter\n'
-        parsed += '    def headers(self, headers: dict[str, Any]) -> None:\n'
+        parsed += '    def headers(self, headers: MutableMapping[str, str]) -> None:\n'
         parsed += '        self.client.headers = headers\n\n'
         for path, path_info in self._schema['paths'].items():
             for method, req_info in path_info.items():

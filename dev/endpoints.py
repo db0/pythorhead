@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import MutableMapping
 from typing import Any, Generic, Protocol, TypeVar
 
 import schemas
@@ -14,7 +15,8 @@ class ResponseLike(Protocol):
 
 class ClientLike(Protocol):
     """Protocol that defines minimal interface for Client objects."""
-    headers: dict[str, Any]
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        self.headers: MutableMapping[str, str]
 
     def get(*args: Any, **kwargs: Any) -> ResponseLike: ...
     def put(self, *args: Any, **kwargs: Any) -> ResponseLike: ...
@@ -48,12 +50,12 @@ class LemmyAPI(Generic[T]):
             setattr(self.client, "base_url", url)
 
     @property
-    def headers(self) -> dict[str, Any]:
+    def headers(self) -> MutableMapping[str, str]:
         """Get the base client headers (attached to every request)"""
         return self.client.headers
 
     @headers.setter
-    def headers(self, headers: dict[str, Any]) -> None:
+    def headers(self, headers: MutableMapping[str, str]) -> None:
         self.client.headers = headers
 
     def GetSite(
