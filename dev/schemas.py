@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import TypedDict
+from typing import Any, TypedDict
 
 SiteId = int
 DbUrl = str
@@ -21,19 +21,19 @@ ModlogId = int
 CommentId = int
 CommunityTagId = int
 CommunityTagsView = list["CommunityTag"]
-ResolveObjectView = object
+ResolveObjectView = list["PostView | CommentView | PersonView | CommunityView | MultiCommunityView"]
 CommunityReportId = int
 PostReportId = int
 CommentReportId = int
 PrivateMessageId = int
 PrivateMessageReportId = int
-PostCommentCombinedView = object
+PostCommentCombinedView = list["PostView | CommentView"]
 NotificationId = int
-NotificationData = object
+NotificationData = list["CommentView | PostView | PrivateMessageView | ModlogView"]
 RegistrationApplicationId = int
 CustomEmojiId = int
 ActivityId = int
-ReportCombinedView = object
+ReportCombinedView = list["PostReportView | CommentReportView | PrivateMessageReportView | CommunityReportView"]
 InvitationId = int
 
 
@@ -2433,7 +2433,7 @@ class NodeInfoServices(TypedDict):
 
 
 class NodeInfo(TypedDict):
-    metadata: object
+    metadata: dict[str, Any]
     services: NodeInfoServices
     openRegistrations: bool
     usage: NodeInfoUsage

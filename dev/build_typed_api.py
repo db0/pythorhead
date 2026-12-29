@@ -10,7 +10,7 @@ class Spec(TypedDict):
     description: str | None
     additionalProperties: dict[str, Any] | None
     properties: dict[str, Any] | None
-    anyOf: list[dict[str, Any]] | None
+    anyOf: list[dict[str, list[dict[str, Any]]]] | None
     type: str | None
     enum: list[str] | None
     required: bool | None
@@ -85,10 +85,19 @@ class SchemaParser:
             return 'bool'
         if type_name == 'integer':
             return 'int'
+        if type_name == 'object':
+            return 'dict[str, Any]'
         return type_name
 
     def parse_alias(self, name: str, comp: Spec) -> str:
-        return f'{name} = {self.convert_type(comp.get("type") or "object", comp=comp)}'
+        if comp.get('anyOf'):
+            union = list[str]()
+            for allof in comp['anyOf'] or []:
+                for type in allof['allOf']:
+                    if refd := type.get("$ref"):
+                        union.append(f'{self.convert_type(refd)}')
+            return f'{name} = list["{" | ".join(union)}"]'
+        return f'{name} = {self.convert_type(comp.get("type") or "dict[str, Any]", comp=comp)}'
 
     def parse_enum(self, name: str, comp: Spec) -> str:
         header = f'class {name}({self.get_enum_type(comp["type"])}):'
@@ -115,7 +124,7 @@ class SchemaParser:
     def parse_schemas(self) -> str:
         parsed = 'from __future__ import annotations\n\n'
         parsed += 'from enum import Enum\n'
-        parsed += 'from typing import TypedDict\n'
+        parsed += 'from typing import Any, TypedDict\n'
         parsed += '\n'
 
         sections = dict[str, list[str]]()
