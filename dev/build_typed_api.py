@@ -1,0 +1,309 @@
+import textwrap
+from pathlib import Path
+from typing import Any, TypedDict
+
+import yaml
+
+
+class Spec(TypedDict):
+    format: str | None
+    description: str | None
+    additionalProperties: dict[str, Any] | None
+    properties: dict[str, Any] | None
+    anyOf: list[dict[str, Any]] | None
+    type: str | None
+    enum: list[str] | None
+    required: bool | None
+    items: dict[str, str] | None
+
+
+class SchemaParser:
+    def __init__(self, schema_file: Path) -> None:
+        self.schema_file = schema_file
+        self._schema = self.load_spec(self.schema_file)
+        self.components: dict[str, Spec] = {}
+        self.comp_types: dict[str, str] = {}
+        self._preload()
+
+    def load_spec(self, spec: Path) -> dict[str, Any]:
+        return yaml.load(spec.open(), yaml.CFullLoader)
+
+    def _get_schema_dict(self, spec: dict[str, Any]) -> Spec:
+        return {
+            'format': spec.get('format'),
+            'description': spec.get('description'),
+            'additionalProperties': spec.get('additionalProperties'),
+            'properties': spec.get('properties'),
+            'anyOf': spec.get('anyOf'),
+            'type': spec.get('type'),
+            'enum': spec.get('enum'),
+            'required': spec.get('required'),
+            'items': spec.get('items'),
+        }
+
+    def is_alias(self, spec: Spec) -> bool:
+        return (
+            spec.get('format') is not None
+            or spec.get('enum') is None
+            and spec.get('properties') is None
+        )
+
+    def is_typed_dict(self, spec: Spec) -> bool:
+        return spec.get('type') == 'object' and spec.get('properties') is not None
+
+    def is_enum(self, spec: Spec) -> bool:
+        return spec.get('enum') is not None
+
+    def _preload(self) -> None:
+        for name, schema in self._schema['components']['schemas'].items():
+            schema = self._get_schema_dict(schema)
+            for _, prop in (schema['properties'] or {}).items():
+                # deref
+                if '$ref' in prop:
+                    prop['type'] = prop.pop('$ref').split('/')[-1]
+            self.components[name] = schema
+
+    def get_enum_type(self, type: str | None) -> str:
+        if type == 'string':
+            return 'str, Enum'
+        return 'Enum'
+
+    def convert_type(self, type_name: str, ref: Spec | None = None, comp: Spec | None = None) -> str:
+        if type_name == 'array':
+            if comp and (items := comp['items']) is not None:
+                if '$ref' in items:
+                    return f'list["{self.convert_type(items["$ref"].split("/")[-1])}"]'
+                elif 'type' in items:
+                    return f'list[{self.convert_type(items["type"])}]'
+            return 'list[Any]'
+
+        if type_name.startswith('#'):
+            return type_name.split('/')[-1]
+        if type_name == 'string':
+            return 'str'
+        if type_name == 'boolean':
+            return 'bool'
+        if type_name == 'integer':
+            return 'int'
+        return type_name
+
+    def parse_alias(self, name: str, comp: Spec) -> str:
+        return f'{name} = {self.convert_type(comp.get("type") or "object", comp=comp)}'
+
+    def parse_enum(self, name: str, comp: Spec) -> str:
+        header = f'class {name}({self.get_enum_type(comp["type"])}):'
+        lines = [header]
+        if comp['enum'] is not None:
+            for opt in comp['enum']:
+                lines.append(f"    {opt} = '{opt}'")
+        return '\n'.join(lines)
+
+    def parse_typed_dict(self, name: str, comp: Spec) -> str:
+        header = f'class {name}(TypedDict):'
+        lines = [header]
+        for prop_name, prop in (comp['properties'] or {}).items():
+            if 'type' not in prop:
+                print(f'ERROR: {prop_name} has no type ({prop})')
+            prop_type = self.convert_type(
+                prop['type'],
+                self.components.get(prop['type']),
+                prop,
+            )
+            lines.append(f'    {prop_name}: {prop_type}')
+        return '\n'.join(lines)
+
+    def parse_schemas(self) -> str:
+        parsed = 'from __future__ import annotations\n\n'
+        parsed += 'from enum import Enum\n'
+        parsed += 'from typing import TypedDict\n'
+        parsed += '\n'
+
+        sections = dict[str, list[str]]()
+        for comp_name, comp in self.components.items():
+            if self.is_typed_dict(comp):
+                sections.setdefault('td', []).append(self.parse_typed_dict(comp_name, comp))
+            elif self.is_enum(comp):
+                sections.setdefault('en', []).append(self.parse_enum(comp_name, comp))
+            elif self.is_alias(comp):
+                sections.setdefault('al', []).append(self.parse_alias(comp_name, comp))
+
+        parsed += '\n'.join(sections['al'])
+        parsed += '\n\n\n'
+        parsed += '\n\n\n'.join(sections['en'])
+        # Special case for image post requests
+        parsed += '\n\n\n' + self.get_form_image_type()
+        parsed += '\n\n\n'
+        parsed += '\n\n\n'.join(sections['td'])
+        parsed += '\n'
+        return parsed
+
+    def get_request_kwargs(self, info: dict[str, Any]) -> str | None:
+        try:
+            body = info["requestBody"]["content"]
+            json_schema = body.get("application/json")
+            if json_schema is not None:
+                return json_schema["schema"]["$ref"].split("/")[-1]
+            form_schema = body.get("multipart/form-data")
+            if form_schema is not None:
+                return 'PostImageRequest'
+        except KeyError:
+            return None
+
+    def get_request_params(self, info: dict[str, Any]) -> dict[str, dict[str, str]] | None:
+        try:
+            params = dict[str, dict[str, str]]()
+            for param in sorted(info["parameters"], key=lambda p: p.get('required', False), reverse=True):
+                type_string = self.convert_type(param["schema"].get("type", param["schema"].get("$ref")))
+                if "$ref" in param["schema"]:
+                    type_string = f'schemas.{type_string}'
+                if not param["required"]:
+                    type_string += ' | None = None'
+                params[str(param["name"])] = {'type': type_string, 'doc': str(param.get('description', '...'))}
+            return params or None
+        except KeyError:
+            return None
+
+    def get_return_type(self, info: dict[str, Any]) -> str:
+        try:
+            return (
+                'schemas.'
+                + info["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].split("/")[-1]
+            )
+        except KeyError:
+            return self.convert_type(info["responses"]["200"]["content"]["application/json"]["schema"]["type"])
+
+    def is_multipart(self, req_info: dict[str, Any]) -> bool:
+        return 'requestBody' in req_info and '' in req_info['requestBody']['content']
+
+    def get_form_image_type(self) -> str:
+        return (
+            '# Special case for multipart/form bodies (not from api spec)\n'
+            'class PostImageRequest(TypedDict):\n'
+            '    image: bytes'
+        )
+
+    def build_method_header(self, req_info: dict[str, Any]) -> str:
+        parsed = ''
+        params = self.get_request_params(req_info)
+        raw_params = params or {}
+        if params is not None:
+            params = ',\n        '.join(f'{name}: {info["type"]}' for name, info in params.items())
+
+        kwargs = self.get_request_kwargs(req_info)
+        if kwargs is not None:
+            kwargs = f'        **kwargs: Unpack[schemas.{kwargs}],\n'
+        if not kwargs and self.is_multipart(req_info):
+            kwargs = '        **kwargs: Any,\n'
+
+        return_type = self.get_return_type(req_info)
+        parsed += f'    def {req_info["operationId"]}(\n    '
+        parsed += '    self,\n'
+        if params:
+            parsed += '        ' + params + ',\n'
+        if kwargs:
+            parsed += kwargs
+        parsed += f'    ) -> {return_type}:\n'
+        if doc := req_info.get("summary"):
+            doc = textwrap.indent(doc, prefix=" " * 8).lstrip() + '\n'
+            if raw_params:
+                doc += '\n        Params:\n'
+            for p_name, p_info in raw_params.items():
+                doc += f'            {p_name}: {textwrap.indent(p_info["doc"], prefix=" " * 16).lstrip()}\n'
+            if return_type:
+                doc += f'\n        Returns:\n            {return_type}'
+            parsed += f'        """{doc}'
+            if len(doc.split('\n')) > 1:
+                parsed += '\n        """'
+            else:
+                parsed += '"""'
+        else:
+            parsed += '        ...'
+        parsed += '\n\n'
+        return parsed
+
+    def build_method_body(self, method: str, path: str, req_info: dict[str, Any]) -> str:
+        path = path.lstrip('/')
+        parsed = ''
+        parsed += f'        url = "/".join([self.url, "{path.rstrip("/")}"])\n'
+        parsed += '        params: dict[str, Any] | None = '
+        if (params := self.get_request_params(req_info)):
+            parsed += '{\n'
+            for p_name in params:
+                parsed += f'            "{p_name}": {p_name},\n'
+            parsed += '        }\n'
+        else:
+            parsed += 'None\n'
+        parsed += '        data = '
+        if 'requestBody' in req_info:
+            parsed += 'kwargs\n'
+        else:
+            parsed += 'None\n'
+        parsed += f'        r = self.client.{method}(url=url, params=params, data=data)\n'
+        parsed += '        r.raise_for_status()\n'
+        parsed += '        return r.json()\n\n'
+        return parsed
+
+    def get_response_protocol(self) -> str:
+        return (
+        'class ResponseLike(Protocol):\n'
+        '    """Protocol that defines minimal interface for Response objects."""\n'
+        '    def raise_for_status(self) -> Any: ...\n'
+        '    def json(self, **kwargs: Any) -> Any: ...\n'
+        )
+
+    def get_client_protocol(self) -> str:
+        return (
+        'class ClientLike(Protocol):\n'
+        '    """Protocol that defines minimal interface for Client objects."""\n'
+        '    def get(*args: Any, **kwargs: Any) -> ResponseLike: ...\n'
+        '    def put(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
+        '    def post(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
+        '    def patch(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
+        '    def delete(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
+        )
+
+    def parse_endpoints(self) -> str:
+        parsed = 'from __future__ import annotations\n\n'
+        parsed += 'from typing import Any, Generic, Protocol, TypeVar\n\n'
+        parsed += 'import schemas\n'
+        parsed += 'from typing_extensions import Unpack\n\n\n'
+        parsed += self.get_response_protocol()
+        parsed += '\n\n'
+        parsed += self.get_client_protocol()
+        parsed += '\n\n'
+        parsed += 'T = TypeVar("T", bound=ClientLike)\n\n\n'
+        parsed += 'class LemmyAPI(Generic[T]):\n'
+        parsed += '    def __init__(self, client: T, base_url: str | None = None) -> None:\n'
+        parsed += '        self.client = client\n'
+        parsed += '        self.base_url = base_url.rstrip("/") if base_url else None\n\n'
+        parsed += '    @property\n'
+        parsed += '    def url(self) -> str:\n'
+        parsed += '        """Get the base URL of the api"""\n'
+        parsed += '        return self.base_url or str(getattr(self.client, "base_url", ""))\n\n'
+        parsed += '    @url.setter\n'
+        parsed += '    def url(self, url: str) -> None:\n'
+        parsed += '        self.base_url = url\n'
+        parsed += '        # Allow passing to httpx Client objects\n'
+        parsed += '        if hasattr(self.client, "base_url"):\n'
+        parsed += '            setattr(self.client, "base_url", url)\n\n'
+        for path, path_info in self._schema['paths'].items():
+            for method, req_info in path_info.items():
+                parsed += self.build_method_header(req_info)
+                parsed += self.build_method_body(method, path, req_info)
+        return parsed
+
+    def parse_exceptions(self) -> str:
+        ...
+
+
+def main():
+    # TODO: Pull open api spec from a trusted source and allow building for multiple api versions
+    spec_path = Path('api_spec/main/openapi.yaml')
+    parser = SchemaParser(spec_path)
+    types_file = Path('schemas.py')
+    endpoint_file = Path('endpoints.py')
+    types_file.write_text(parser.parse_schemas())
+    endpoint_file.write_text(parser.parse_endpoints())
+
+if __name__ == '__main__':
+    main()
