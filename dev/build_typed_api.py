@@ -250,9 +250,10 @@ class SchemaParser:
             for p_name in params:
                 parsed += f'            "{p_name}": {p_name},\n'
             parsed += '        }\n'
+            parsed += '        params = {k:v for k, v in params.items() if v is not None}\n'
         has_body = 'requestBody' in req_info
         if has_body:
-            parsed += '        data = kwargs\n'
+            parsed += '        data = {k: v for k, v in kwargs.items() if v is not None}\n'
         parsed += f'        r = self.client.{method}(url=url'
         if params:
             parsed += ', params=params'
