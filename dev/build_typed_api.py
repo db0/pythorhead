@@ -13,7 +13,7 @@ class Spec(TypedDict):
     anyOf: list[dict[str, list[dict[str, Any]]]] | None
     type: str | None
     enum: list[str] | None
-    required: bool | None
+    required: list[str] | None
     items: dict[str, str] | None
 
 
@@ -109,6 +109,7 @@ class SchemaParser:
 
     def parse_typed_dict(self, name: str, comp: Spec) -> str:
         header = f'class {name}(TypedDict):'
+        required_props = comp.get('required') or []
         lines = [header]
         for prop_name, prop in (comp['properties'] or {}).items():
             if 'type' not in prop:
@@ -118,13 +119,16 @@ class SchemaParser:
                 self.components.get(prop['type']),
                 prop,
             )
+            if prop_name not in required_props:
+                prop_type = f'NotRequired[{prop_type}]'
             lines.append(f'    {prop_name}: {prop_type}')
         return '\n'.join(lines)
 
     def parse_schemas(self) -> str:
         parsed = 'from __future__ import annotations\n\n'
         parsed += 'from enum import Enum\n'
-        parsed += 'from typing import Any, TypedDict\n'
+        parsed += 'from typing import Any, TypedDict\n\n'
+        parsed += 'from typing_extensions import NotRequired\n'
         parsed += '\n'
 
         sections = dict[str, list[str]]()

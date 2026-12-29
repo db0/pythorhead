@@ -3,6 +3,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, TypedDict
 
+from typing_extensions import NotRequired
+
 SiteId = int
 DbUrl = str
 InstanceId = int
@@ -312,17 +314,17 @@ class PostImageRequest(TypedDict):
 
 
 class Site(TypedDict):
-    content_warning: str
+    content_warning: NotRequired[str]
     instance_id: InstanceId
     inbox_url: DbUrl
     last_refreshed_at: str
     ap_id: DbUrl
-    summary: str
-    banner: DbUrl
-    icon: DbUrl
-    updated_at: str
+    summary: NotRequired[str]
+    banner: NotRequired[DbUrl]
+    icon: NotRequired[DbUrl]
+    updated_at: NotRequired[str]
     published_at: str
-    sidebar: str
+    sidebar: NotRequired[str]
     name: str
     id: SiteId
 
@@ -344,10 +346,10 @@ class LocalSite(TypedDict):
     image_max_avatar_size: int
     image_max_thumbnail_size: int
     image_upload_timeout_seconds: int
-    image_proxy_bypass_domains: str
+    image_proxy_bypass_domains: NotRequired[str]
     image_mode: ImageMode
     default_items_per_page: int
-    suggested_multi_community_id: MultiCommunityId
+    suggested_multi_community_id: NotRequired[MultiCommunityId]
     email_notifications_disabled: bool
     users_active_half_year: int
     users_active_month: int
@@ -358,7 +360,7 @@ class LocalSite(TypedDict):
     local_posts: int
     local_users: int
     nsfw_content_disallowed: bool
-    default_post_time_range_seconds: int
+    default_post_time_range_seconds: NotRequired[int]
     default_comment_downvotes: VoteSettings
     default_comment_upvotes: VoteSettings
     default_post_downvotes: VoteSettings
@@ -370,16 +372,16 @@ class LocalSite(TypedDict):
     federation_signed_fetch: bool
     reports_email_admins: bool
     registration_mode: RegistrationMode
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     federation_enabled: bool
-    slur_filter_regex: str
+    slur_filter_regex: NotRequired[str]
     application_email_admins: bool
-    legal_information: str
+    legal_information: NotRequired[str]
     default_post_listing_type: ListingType
     default_theme: str
     private_instance: bool
-    application_question: str
+    application_question: NotRequired[str]
     email_verification_required: bool
     community_creation_admin_only: bool
     site_setup: bool
@@ -392,7 +394,7 @@ class LocalSiteRateLimit(TypedDict):
     resend_verification_email_max_requests: int
     import_user_settings_interval_seconds: int
     import_user_settings_max_requests: int
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     search_interval_seconds: int
     search_max_requests: int
@@ -410,9 +412,9 @@ class LocalSiteRateLimit(TypedDict):
 
 
 class Instance(TypedDict):
-    version: str
-    software: str
-    updated_at: str
+    version: NotRequired[str]
+    software: NotRequired[str]
+    updated_at: NotRequired[str]
     published_at: str
     domain: str
     id: InstanceId
@@ -430,45 +432,45 @@ class Person(TypedDict):
     post_count: int
     instance_id: InstanceId
     bot_account: bool
-    matrix_user_id: str
+    matrix_user_id: NotRequired[str]
     deleted: bool
-    banner: DbUrl
+    banner: NotRequired[DbUrl]
     last_refreshed_at: str
     local: bool
-    bio: str
+    bio: NotRequired[str]
     ap_id: DbUrl
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
-    avatar: DbUrl
-    display_name: str
+    avatar: NotRequired[DbUrl]
+    display_name: NotRequired[str]
     name: str
     id: PersonId
 
 
 class PersonActions(TypedDict):
-    downvotes: int
-    upvotes: int
-    voted_at: str
-    note: str
-    noted_at: str
-    blocked_at: str
+    downvotes: NotRequired[int]
+    upvotes: NotRequired[int]
+    voted_at: NotRequired[str]
+    note: NotRequired[str]
+    noted_at: NotRequired[str]
+    blocked_at: NotRequired[str]
 
 
 class CommunityActions(TypedDict):
-    notifications: CommunityNotificationsMode
-    follow_state: CommunityFollowerState
-    ban_expires_at: str
-    received_ban_at: str
-    became_moderator_at: str
-    blocked_at: str
-    followed_at: str
+    notifications: NotRequired[CommunityNotificationsMode]
+    follow_state: NotRequired[CommunityFollowerState]
+    ban_expires_at: NotRequired[str]
+    received_ban_at: NotRequired[str]
+    became_moderator_at: NotRequired[str]
+    blocked_at: NotRequired[str]
+    followed_at: NotRequired[str]
 
 
 class PersonView(TypedDict):
-    community_actions: CommunityActions
-    ban_expires_at: str
+    community_actions: NotRequired[CommunityActions]
+    ban_expires_at: NotRequired[str]
     banned: bool
-    person_actions: PersonActions
+    person_actions: NotRequired[PersonActions]
     is_admin: bool
     person: Person
 
@@ -482,7 +484,7 @@ class Language(TypedDict):
 
 
 class Tagline(TypedDict):
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     content: str
     id: TaglineId
@@ -498,9 +500,9 @@ class PublicOAuthProvider(TypedDict):
 
 
 class AdminOAuthProvider(TypedDict):
-    username_claim: str
+    username_claim: NotRequired[str]
     use_pkce: bool
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     enabled: bool
     account_linking_enabled: bool
@@ -517,26 +519,26 @@ class AdminOAuthProvider(TypedDict):
 
 
 class LocalSiteUrlBlocklist(TypedDict):
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     url: str
     id: int
 
 
 class PluginMetadata(TypedDict):
-    description: str
-    url: str
+    description: NotRequired[str]
+    url: NotRequired[str]
     name: str
 
 
 class GetSiteResponse(TypedDict):
     captcha_enabled: bool
-    last_application_duration_seconds: int
+    last_application_duration_seconds: NotRequired[int]
     active_plugins: list["PluginMetadata"]
     blocked_urls: list["LocalSiteUrlBlocklist"]
     admin_oauth_providers: list["AdminOAuthProvider"]
     oauth_providers: list["PublicOAuthProvider"]
-    tagline: Tagline
+    tagline: NotRequired[Tagline]
     discussion_languages: list["LanguageId"]
     all_languages: list["Language"]
     version: str
@@ -549,124 +551,124 @@ class SiteResponse(TypedDict):
 
 
 class CreateSite(TypedDict):
-    max_invites_per_user_allowed: int
-    image_upload_disabled: bool
-    image_allow_video_uploads: bool
-    image_max_upload_size: int
-    image_max_banner_size: int
-    image_max_avatar_size: int
-    image_max_thumbnail_size: int
-    image_upload_timeout_seconds: int
-    image_proxy_bypass_domains: str
-    image_mode: ImageMode
-    suggested_multi_community_id: MultiCommunityId
-    email_notifications_disabled: bool
-    nsfw_content_disallowed: bool
-    default_comment_downvotes: VoteSettings
-    default_comment_upvotes: VoteSettings
-    default_post_downvotes: VoteSettings
-    default_post_upvotes: VoteSettings
-    federation_signed_fetch: bool
-    reports_email_admins: bool
-    content_warning: str
-    oauth_registration: bool
-    registration_mode: RegistrationMode
-    federation_enabled: bool
-    rate_limit_resend_verification_email_interval_seconds: int
-    rate_limit_resend_verification_email_max_requests: int
-    rate_limit_import_user_settings_interval_seconds: int
-    rate_limit_import_user_settings_max_requests: int
-    rate_limit_search_interval_seconds: int
-    rate_limit_search_max_requests: int
-    rate_limit_comment_interval_seconds: int
-    rate_limit_comment_max_requests: int
-    rate_limit_image_interval_seconds: int
-    rate_limit_image_max_requests: int
-    rate_limit_register_interval_seconds: int
-    rate_limit_register_max_requests: int
-    rate_limit_post_interval_seconds: int
-    rate_limit_post_max_requests: int
-    rate_limit_message_interval_seconds: int
-    rate_limit_message_max_requests: int
-    slur_filter_regex: str
-    discussion_languages: list["LanguageId"]
-    application_email_admins: bool
-    legal_information: str
-    default_comment_sort_type: CommentSortType
-    default_items_per_page: int
-    default_post_time_range_seconds: int
-    default_post_sort_type: PostSortType
-    default_post_listing_mode: PostListingMode
-    default_post_listing_type: ListingType
-    default_theme: str
-    private_instance: bool
-    application_question: str
-    email_verification_required: bool
-    community_creation_admin_only: bool
-    summary: str
-    sidebar: str
+    max_invites_per_user_allowed: NotRequired[int]
+    image_upload_disabled: NotRequired[bool]
+    image_allow_video_uploads: NotRequired[bool]
+    image_max_upload_size: NotRequired[int]
+    image_max_banner_size: NotRequired[int]
+    image_max_avatar_size: NotRequired[int]
+    image_max_thumbnail_size: NotRequired[int]
+    image_upload_timeout_seconds: NotRequired[int]
+    image_proxy_bypass_domains: NotRequired[str]
+    image_mode: NotRequired[ImageMode]
+    suggested_multi_community_id: NotRequired[MultiCommunityId]
+    email_notifications_disabled: NotRequired[bool]
+    nsfw_content_disallowed: NotRequired[bool]
+    default_comment_downvotes: NotRequired[VoteSettings]
+    default_comment_upvotes: NotRequired[VoteSettings]
+    default_post_downvotes: NotRequired[VoteSettings]
+    default_post_upvotes: NotRequired[VoteSettings]
+    federation_signed_fetch: NotRequired[bool]
+    reports_email_admins: NotRequired[bool]
+    content_warning: NotRequired[str]
+    oauth_registration: NotRequired[bool]
+    registration_mode: NotRequired[RegistrationMode]
+    federation_enabled: NotRequired[bool]
+    rate_limit_resend_verification_email_interval_seconds: NotRequired[int]
+    rate_limit_resend_verification_email_max_requests: NotRequired[int]
+    rate_limit_import_user_settings_interval_seconds: NotRequired[int]
+    rate_limit_import_user_settings_max_requests: NotRequired[int]
+    rate_limit_search_interval_seconds: NotRequired[int]
+    rate_limit_search_max_requests: NotRequired[int]
+    rate_limit_comment_interval_seconds: NotRequired[int]
+    rate_limit_comment_max_requests: NotRequired[int]
+    rate_limit_image_interval_seconds: NotRequired[int]
+    rate_limit_image_max_requests: NotRequired[int]
+    rate_limit_register_interval_seconds: NotRequired[int]
+    rate_limit_register_max_requests: NotRequired[int]
+    rate_limit_post_interval_seconds: NotRequired[int]
+    rate_limit_post_max_requests: NotRequired[int]
+    rate_limit_message_interval_seconds: NotRequired[int]
+    rate_limit_message_max_requests: NotRequired[int]
+    slur_filter_regex: NotRequired[str]
+    discussion_languages: NotRequired[list["LanguageId"]]
+    application_email_admins: NotRequired[bool]
+    legal_information: NotRequired[str]
+    default_comment_sort_type: NotRequired[CommentSortType]
+    default_items_per_page: NotRequired[int]
+    default_post_time_range_seconds: NotRequired[int]
+    default_post_sort_type: NotRequired[PostSortType]
+    default_post_listing_mode: NotRequired[PostListingMode]
+    default_post_listing_type: NotRequired[ListingType]
+    default_theme: NotRequired[str]
+    private_instance: NotRequired[bool]
+    application_question: NotRequired[str]
+    email_verification_required: NotRequired[bool]
+    community_creation_admin_only: NotRequired[bool]
+    summary: NotRequired[str]
+    sidebar: NotRequired[str]
     name: str
 
 
 class EditSite(TypedDict):
-    max_invites_per_user_allowed: int
-    image_upload_disabled: bool
-    image_allow_video_uploads: bool
-    image_max_upload_size: int
-    image_max_banner_size: int
-    image_max_avatar_size: int
-    image_max_thumbnail_size: int
-    image_upload_timeout_seconds: int
-    image_proxy_bypass_domains: str
-    image_mode: ImageMode
-    suggested_multi_community_id: MultiCommunityId
-    email_notifications_disabled: bool
-    nsfw_content_disallowed: bool
-    default_comment_downvotes: VoteSettings
-    default_comment_upvotes: VoteSettings
-    default_post_downvotes: VoteSettings
-    default_post_upvotes: VoteSettings
-    oauth_registration: bool
-    content_warning: str
-    reports_email_admins: bool
-    registration_mode: RegistrationMode
-    blocked_urls: list[str]
-    federation_enabled: bool
-    rate_limit_resend_verification_email_interval_seconds: int
-    rate_limit_resend_verification_email_max_requests: int
-    rate_limit_import_user_settings_interval_seconds: int
-    rate_limit_import_user_settings_max_requests: int
-    rate_limit_search_interval_seconds: int
-    rate_limit_search_max_requests: int
-    rate_limit_comment_interval_seconds: int
-    rate_limit_comment_max_requests: int
-    rate_limit_image_interval_seconds: int
-    rate_limit_image_max_requests: int
-    rate_limit_register_interval_seconds: int
-    rate_limit_register_max_requests: int
-    rate_limit_post_interval_seconds: int
-    rate_limit_post_max_requests: int
-    rate_limit_message_interval_seconds: int
-    rate_limit_message_max_requests: int
-    slur_filter_regex: str
-    discussion_languages: list["LanguageId"]
-    federation_signed_fetch: bool
-    application_email_admins: bool
-    legal_information: str
-    default_comment_sort_type: CommentSortType
-    default_items_per_page: int
-    default_post_time_range_seconds: int
-    default_post_sort_type: PostSortType
-    default_post_listing_mode: PostListingMode
-    default_post_listing_type: ListingType
-    default_theme: str
-    private_instance: bool
-    application_question: str
-    email_verification_required: bool
-    community_creation_admin_only: bool
-    summary: str
-    sidebar: str
-    name: str
+    max_invites_per_user_allowed: NotRequired[int]
+    image_upload_disabled: NotRequired[bool]
+    image_allow_video_uploads: NotRequired[bool]
+    image_max_upload_size: NotRequired[int]
+    image_max_banner_size: NotRequired[int]
+    image_max_avatar_size: NotRequired[int]
+    image_max_thumbnail_size: NotRequired[int]
+    image_upload_timeout_seconds: NotRequired[int]
+    image_proxy_bypass_domains: NotRequired[str]
+    image_mode: NotRequired[ImageMode]
+    suggested_multi_community_id: NotRequired[MultiCommunityId]
+    email_notifications_disabled: NotRequired[bool]
+    nsfw_content_disallowed: NotRequired[bool]
+    default_comment_downvotes: NotRequired[VoteSettings]
+    default_comment_upvotes: NotRequired[VoteSettings]
+    default_post_downvotes: NotRequired[VoteSettings]
+    default_post_upvotes: NotRequired[VoteSettings]
+    oauth_registration: NotRequired[bool]
+    content_warning: NotRequired[str]
+    reports_email_admins: NotRequired[bool]
+    registration_mode: NotRequired[RegistrationMode]
+    blocked_urls: NotRequired[list[str]]
+    federation_enabled: NotRequired[bool]
+    rate_limit_resend_verification_email_interval_seconds: NotRequired[int]
+    rate_limit_resend_verification_email_max_requests: NotRequired[int]
+    rate_limit_import_user_settings_interval_seconds: NotRequired[int]
+    rate_limit_import_user_settings_max_requests: NotRequired[int]
+    rate_limit_search_interval_seconds: NotRequired[int]
+    rate_limit_search_max_requests: NotRequired[int]
+    rate_limit_comment_interval_seconds: NotRequired[int]
+    rate_limit_comment_max_requests: NotRequired[int]
+    rate_limit_image_interval_seconds: NotRequired[int]
+    rate_limit_image_max_requests: NotRequired[int]
+    rate_limit_register_interval_seconds: NotRequired[int]
+    rate_limit_register_max_requests: NotRequired[int]
+    rate_limit_post_interval_seconds: NotRequired[int]
+    rate_limit_post_max_requests: NotRequired[int]
+    rate_limit_message_interval_seconds: NotRequired[int]
+    rate_limit_message_max_requests: NotRequired[int]
+    slur_filter_regex: NotRequired[str]
+    discussion_languages: NotRequired[list["LanguageId"]]
+    federation_signed_fetch: NotRequired[bool]
+    application_email_admins: NotRequired[bool]
+    legal_information: NotRequired[str]
+    default_comment_sort_type: NotRequired[CommentSortType]
+    default_items_per_page: NotRequired[int]
+    default_post_time_range_seconds: NotRequired[int]
+    default_post_sort_type: NotRequired[PostSortType]
+    default_post_listing_mode: NotRequired[PostListingMode]
+    default_post_listing_type: NotRequired[ListingType]
+    default_theme: NotRequired[str]
+    private_instance: NotRequired[bool]
+    application_question: NotRequired[str]
+    email_verification_required: NotRequired[bool]
+    community_creation_admin_only: NotRequired[bool]
+    summary: NotRequired[str]
+    sidebar: NotRequired[str]
+    name: NotRequired[str]
 
 
 class GenerateTotpSecretResponse(TypedDict):
@@ -676,14 +678,14 @@ class GenerateTotpSecretResponse(TypedDict):
 class LocalUser(TypedDict):
     low_bandwidth_mode: LowBandwidthMode
     show_media: bool
-    invited_by_local_user_id: LocalUserId
+    invited_by_local_user_id: NotRequired[LocalUserId]
     default_items_per_page: int
     show_person_votes: bool
     show_upvote_percentage: bool
     show_downvotes: VoteShow
     show_upvotes: bool
     show_score: bool
-    default_post_time_range_seconds: int
+    default_post_time_range_seconds: NotRequired[int]
     hide_posts_with_media: bool
     auto_mark_fetched_posts_as_read: bool
     default_comment_sort_type: CommentSortType
@@ -708,13 +710,13 @@ class LocalUser(TypedDict):
     default_post_sort_type: PostSortType
     theme: str
     show_nsfw: bool
-    email: SensitiveString
+    email: NotRequired[SensitiveString]
     person_id: PersonId
     id: LocalUserId
 
 
 class LocalUserView(TypedDict):
-    ban_expires_at: str
+    ban_expires_at: NotRequired[str]
     banned: bool
     person: Person
     local_user: LocalUser
@@ -736,22 +738,22 @@ class Community(TypedDict):
     comments: int
     posts: int
     subscribers: int
-    summary: str
+    summary: NotRequired[str]
     visibility: CommunityVisibility
     instance_id: InstanceId
     posting_restricted_to_mods: bool
-    banner: DbUrl
-    icon: DbUrl
+    banner: NotRequired[DbUrl]
+    icon: NotRequired[DbUrl]
     last_refreshed_at: str
     local: bool
     ap_id: DbUrl
     nsfw: bool
     deleted: bool
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     removed: bool
-    sidebar: str
-    title: str
+    sidebar: NotRequired[str]
+    title: NotRequired[str]
     name: str
     id: CommunityId
 
@@ -767,18 +769,18 @@ class CommunityModeratorView(TypedDict):
 
 
 class MultiCommunity(TypedDict):
-    sidebar: str
+    sidebar: NotRequired[str]
     communities: int
     subscribers_local: int
     subscribers: int
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     last_refreshed_at: str
     ap_id: DbUrl
     deleted: bool
     local: bool
-    summary: str
-    title: str
+    summary: NotRequired[str]
+    title: NotRequired[str]
     name: str
     instance_id: InstanceId
     creator_id: PersonId
@@ -787,7 +789,7 @@ class MultiCommunity(TypedDict):
 
 class MultiCommunityView(TypedDict):
     owner: Person
-    follow_state: CommunityFollowerState
+    follow_state: NotRequired[CommunityFollowerState]
     multi: MultiCommunity
 
 
@@ -819,18 +821,18 @@ class UserSettingsBackup(TypedDict):
     saved_comments: list[str]
     saved_posts: list[str]
     followed_communities: list[str]
-    settings: LocalUser
-    bot_account: bool
-    matrix_id: str
-    banner: str
-    avatar: str
-    bio: str
-    display_name: str
+    settings: NotRequired[LocalUser]
+    bot_account: NotRequired[bool]
+    matrix_id: NotRequired[str]
+    banner: NotRequired[str]
+    avatar: NotRequired[str]
+    bio: NotRequired[str]
+    display_name: NotRequired[str]
 
 
 class LoginToken(TypedDict):
-    user_agent: str
-    ip: str
+    user_agent: NotRequired[str]
+    ip: NotRequired[str]
     published_at: str
     user_id: LocalUserId
 
@@ -840,15 +842,15 @@ class ListLoginsResponse(TypedDict):
 
 
 class LocalImage(TypedDict):
-    thumbnail_for_post_id: PostId
-    person_id: PersonId
+    thumbnail_for_post_id: NotRequired[PostId]
+    person_id: NotRequired[PersonId]
     published_at: str
     pictrs_alias: str
 
 
 class Post(TypedDict):
-    embed_video_height: int
-    embed_video_width: int
+    embed_video_height: NotRequired[int]
+    embed_video_width: NotRequired[int]
     federation_pending: bool
     unresolved_report_count: int
     report_count: int
@@ -856,48 +858,48 @@ class Post(TypedDict):
     upvotes: int
     score: int
     comments: int
-    newest_comment_time_at: str
-    scheduled_publish_time_at: str
-    alt_text: str
-    url_content_type: str
+    newest_comment_time_at: NotRequired[str]
+    scheduled_publish_time_at: NotRequired[str]
+    alt_text: NotRequired[str]
+    url_content_type: NotRequired[str]
     featured_local: bool
     featured_community: bool
     language_id: LanguageId
-    embed_video_url: DbUrl
+    embed_video_url: NotRequired[DbUrl]
     local: bool
     ap_id: DbUrl
-    thumbnail_url: DbUrl
-    embed_description: str
-    embed_title: str
+    thumbnail_url: NotRequired[DbUrl]
+    embed_description: NotRequired[str]
+    embed_title: NotRequired[str]
     nsfw: bool
     deleted: bool
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     locked: bool
     removed: bool
     community_id: CommunityId
     creator_id: PersonId
-    body: str
-    url: DbUrl
+    body: NotRequired[str]
+    url: NotRequired[DbUrl]
     name: str
     id: PostId
 
 
 class LocalImageView(TypedDict):
-    post: Post
+    post: NotRequired[Post]
     person: Person
     local_image: LocalImage
 
 
 class PagedResponse_LocalImageView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["LocalImageView"]
 
 
 class ListMediaI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
 
 
 class DeleteImageParamsI(TypedDict):
@@ -916,10 +918,10 @@ class EditTotp(TypedDict):
 
 class Modlog(TypedDict):
     child_count: int
-    bulk_action_parent_id: ModlogId
+    bulk_action_parent_id: NotRequired[ModlogId]
     published_at: str
-    expires_at: str
-    reason: str
+    expires_at: NotRequired[str]
+    reason: NotRequired[str]
     is_revert: bool
     kind: ModlogKind
     id: ModlogId
@@ -940,7 +942,7 @@ class Comment(TypedDict):
     local: bool
     ap_id: DbUrl
     deleted: bool
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     removed: bool
     content: str
@@ -950,37 +952,37 @@ class Comment(TypedDict):
 
 
 class ModlogView(TypedDict):
-    target_comment: Comment
-    target_post: Post
-    target_community: Community
-    target_instance: Instance
-    target_person: Person
-    moderator: Person
+    target_comment: NotRequired[Comment]
+    target_post: NotRequired[Post]
+    target_community: NotRequired[Community]
+    target_instance: NotRequired[Instance]
+    target_person: NotRequired[Person]
+    moderator: NotRequired[Person]
     modlog: Modlog
 
 
 class PagedResponse_ModlogView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["ModlogView"]
 
 
 class GetModlogI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    bulk_action_parent_id: ModlogId
-    show_bulk: bool
-    comment_id: CommentId
-    post_id: PostId
-    other_person_id: PersonId
-    listing_type: ListingType
-    type_: ModlogKindFilter
-    community_id: CommunityId
-    mod_person_id: PersonId
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    bulk_action_parent_id: NotRequired[ModlogId]
+    show_bulk: NotRequired[bool]
+    comment_id: NotRequired[CommentId]
+    post_id: NotRequired[PostId]
+    other_person_id: NotRequired[PersonId]
+    listing_type: NotRequired[ListingType]
+    type_: NotRequired[ModlogKindFilter]
+    community_id: NotRequired[CommunityId]
+    mod_person_id: NotRequired[PersonId]
 
 
 class ImageDetails(TypedDict):
-    blurhash: str
+    blurhash: NotRequired[str]
     content_type: str
     height: int
     width: int
@@ -988,65 +990,65 @@ class ImageDetails(TypedDict):
 
 
 class PostActions(TypedDict):
-    notifications: PostNotificationsMode
-    vote_is_upvote: bool
-    read_comments_amount: int
-    hidden_at: str
-    voted_at: str
-    saved_at: str
-    read_comments_at: str
-    read_at: str
+    notifications: NotRequired[PostNotificationsMode]
+    vote_is_upvote: NotRequired[bool]
+    read_comments_amount: NotRequired[int]
+    hidden_at: NotRequired[str]
+    voted_at: NotRequired[str]
+    saved_at: NotRequired[str]
+    read_comments_at: NotRequired[str]
+    read_at: NotRequired[str]
 
 
 class CommunityTag(TypedDict):
     color: TagColor
     deleted: bool
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     community_id: CommunityId
-    summary: str
-    display_name: str
+    summary: NotRequired[str]
+    display_name: NotRequired[str]
     name: str
     ap_id: DbUrl
     id: CommunityTagId
 
 
 class PostView(TypedDict):
-    creator_community_ban_expires_at: str
+    creator_community_ban_expires_at: NotRequired[str]
     creator_banned_from_community: bool
     creator_is_moderator: bool
-    creator_ban_expires_at: str
+    creator_ban_expires_at: NotRequired[str]
     creator_banned: bool
     can_mod: bool
     tags: CommunityTagsView
     creator_is_admin: bool
-    post_actions: PostActions
-    person_actions: PersonActions
-    community_actions: CommunityActions
-    image_details: ImageDetails
+    post_actions: NotRequired[PostActions]
+    person_actions: NotRequired[PersonActions]
+    community_actions: NotRequired[CommunityActions]
+    image_details: NotRequired[ImageDetails]
     community: Community
     creator: Person
     post: Post
 
 
 class CommentActions(TypedDict):
-    vote_is_upvote: bool
-    saved_at: str
-    voted_at: str
+    vote_is_upvote: NotRequired[bool]
+    saved_at: NotRequired[str]
+    voted_at: NotRequired[str]
 
 
 class CommentView(TypedDict):
-    creator_community_ban_expires_at: str
+    creator_community_ban_expires_at: NotRequired[str]
     creator_banned_from_community: bool
     creator_is_moderator: bool
-    creator_ban_expires_at: str
+    creator_ban_expires_at: NotRequired[str]
     creator_banned: bool
     can_mod: bool
     tags: CommunityTagsView
     creator_is_admin: bool
-    person_actions: PersonActions
-    comment_actions: CommentActions
-    community_actions: CommunityActions
+    person_actions: NotRequired[PersonActions]
+    comment_actions: NotRequired[CommentActions]
+    community_actions: NotRequired[CommunityActions]
     community: Community
     post: Post
     creator: Person
@@ -1056,34 +1058,34 @@ class CommentView(TypedDict):
 class CommunityView(TypedDict):
     tags: CommunityTagsView
     can_mod: bool
-    community_actions: CommunityActions
+    community_actions: NotRequired[CommunityActions]
     community: Community
 
 
 class SearchResponse(TypedDict):
-    next_page: PaginationCursor
-    prev_page: PaginationCursor
+    next_page: NotRequired[PaginationCursor]
+    prev_page: NotRequired[PaginationCursor]
     multi_communities: list["MultiCommunityView"]
     persons: list["PersonView"]
     communities: list["CommunityView"]
     posts: list["PostView"]
     comments: list["CommentView"]
-    resolve: ResolveObjectView
+    resolve: NotRequired[ResolveObjectView]
 
 
 class SearchI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    show_nsfw: bool
-    post_url_only: bool
-    title_only: bool
-    listing_type: ListingType
-    time_range_seconds: int
-    type_: SearchType
-    creator_username: str
-    creator_id: PersonId
-    community_name: str
-    community_id: CommunityId
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    show_nsfw: NotRequired[bool]
+    post_url_only: NotRequired[bool]
+    title_only: NotRequired[bool]
+    listing_type: NotRequired[ListingType]
+    time_range_seconds: NotRequired[int]
+    type_: NotRequired[SearchType]
+    creator_username: NotRequired[str]
+    creator_id: NotRequired[PersonId]
+    community_name: NotRequired[str]
+    community_id: NotRequired[CommunityId]
     search_term: str
 
 
@@ -1097,63 +1099,63 @@ class CommunityResponse(TypedDict):
 
 
 class CreateCommunity(TypedDict):
-    comment_downvotes: VoteSettings
-    comment_upvotes: VoteSettings
-    post_downvotes: VoteSettings
-    post_upvotes: VoteSettings
-    visibility: CommunityVisibility
-    discussion_languages: list["LanguageId"]
-    posting_restricted_to_mods: bool
-    nsfw: bool
-    summary: str
-    sidebar: str
-    title: str
+    comment_downvotes: NotRequired[VoteSettings]
+    comment_upvotes: NotRequired[VoteSettings]
+    post_downvotes: NotRequired[VoteSettings]
+    post_upvotes: NotRequired[VoteSettings]
+    visibility: NotRequired[CommunityVisibility]
+    discussion_languages: NotRequired[list["LanguageId"]]
+    posting_restricted_to_mods: NotRequired[bool]
+    nsfw: NotRequired[bool]
+    summary: NotRequired[str]
+    sidebar: NotRequired[str]
+    title: NotRequired[str]
     name: str
 
 
 class GetCommunityResponse(TypedDict):
     discussion_languages: list["LanguageId"]
     moderators: list["CommunityModeratorView"]
-    site: Site
+    site: NotRequired[Site]
     community_view: CommunityView
 
 
 class GetCommunityI(TypedDict):
-    name: str
-    id: CommunityId
+    name: NotRequired[str]
+    id: NotRequired[CommunityId]
 
 
 class EditCommunity(TypedDict):
-    comment_downvotes: VoteSettings
-    comment_upvotes: VoteSettings
-    post_downvotes: VoteSettings
-    post_upvotes: VoteSettings
-    visibility: CommunityVisibility
-    discussion_languages: list["LanguageId"]
-    posting_restricted_to_mods: bool
-    nsfw: bool
-    summary: str
-    sidebar: str
-    title: str
+    comment_downvotes: NotRequired[VoteSettings]
+    comment_upvotes: NotRequired[VoteSettings]
+    post_downvotes: NotRequired[VoteSettings]
+    post_upvotes: NotRequired[VoteSettings]
+    visibility: NotRequired[CommunityVisibility]
+    discussion_languages: NotRequired[list["LanguageId"]]
+    posting_restricted_to_mods: NotRequired[bool]
+    nsfw: NotRequired[bool]
+    summary: NotRequired[str]
+    sidebar: NotRequired[str]
+    title: NotRequired[str]
     community_id: CommunityId
 
 
 class PagedResponse_CommunityView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["CommunityView"]
 
 
 class ListCommunitiesI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    search_title_only: bool
-    search_term: str
-    multi_community_id: MultiCommunityId
-    show_nsfw: bool
-    time_range_seconds: int
-    sort: CommunitySortType
-    type_: ListingType
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    search_title_only: NotRequired[bool]
+    search_term: NotRequired[str]
+    multi_community_id: NotRequired[MultiCommunityId]
+    show_nsfw: NotRequired[bool]
+    time_range_seconds: NotRequired[int]
+    sort: NotRequired[CommunitySortType]
+    type_: NotRequired[ListingType]
 
 
 class FollowCommunity(TypedDict):
@@ -1162,30 +1164,30 @@ class FollowCommunity(TypedDict):
 
 
 class UnreadCountsResponse(TypedDict):
-    registration_application_count: int
-    pending_follow_count: int
-    report_count: int
+    registration_application_count: NotRequired[int]
+    pending_follow_count: NotRequired[int]
+    report_count: NotRequired[int]
     notification_count: int
 
 
 class PendingFollowerView(TypedDict):
-    follow_state: CommunityFollowerState
+    follow_state: NotRequired[CommunityFollowerState]
     is_new_instance: bool
     community: Community
     person: Person
 
 
 class PagedResponse_PendingFollowerView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["PendingFollowerView"]
 
 
 class ListCommunityPendingFollowsI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    all_communities: bool
-    unread_only: bool
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    all_communities: NotRequired[bool]
+    unread_only: NotRequired[bool]
 
 
 class ApproveCommunityPendingFollower(TypedDict):
@@ -1220,9 +1222,9 @@ class PersonResponse(TypedDict):
 
 
 class BanFromCommunity(TypedDict):
-    expires_at: int
+    expires_at: NotRequired[int]
     reason: str
-    remove_or_restore_data: bool
+    remove_or_restore_data: NotRequired[bool]
     ban: bool
     person_id: PersonId
     community_id: CommunityId
@@ -1239,22 +1241,22 @@ class AddModToCommunity(TypedDict):
 
 
 class GetRandomCommunityI(TypedDict):
-    show_nsfw: bool
-    type_: ListingType
+    show_nsfw: NotRequired[bool]
+    type_: NotRequired[ListingType]
 
 
 class CommunityReport(TypedDict):
-    conclusion: str
-    updated_at: str
+    conclusion: NotRequired[str]
+    updated_at: NotRequired[str]
     published_at: str
-    resolver_id: PersonId
+    resolver_id: NotRequired[PersonId]
     resolved: bool
     reason: str
-    original_community_banner: str
-    original_community_icon: str
-    original_community_sidebar: str
-    original_community_summary: str
-    original_community_title: str
+    original_community_banner: NotRequired[str]
+    original_community_icon: NotRequired[str]
+    original_community_sidebar: NotRequired[str]
+    original_community_summary: NotRequired[str]
+    original_community_title: NotRequired[str]
     original_community_name: str
     community_id: CommunityId
     creator_id: PersonId
@@ -1262,13 +1264,13 @@ class CommunityReport(TypedDict):
 
 
 class CommunityReportView(TypedDict):
-    creator_community_ban_expires_at: str
+    creator_community_ban_expires_at: NotRequired[str]
     creator_banned_from_community: bool
-    creator_ban_expires_at: str
+    creator_ban_expires_at: NotRequired[str]
     creator_banned: bool
     creator_is_moderator: bool
     creator_is_admin: bool
-    resolver: Person
+    resolver: NotRequired[Person]
     creator: Person
     community: Community
     community_report: CommunityReport
@@ -1284,7 +1286,7 @@ class CreateCommunityReport(TypedDict):
 
 
 class ResolveCommunityReport(TypedDict):
-    conclusion: str
+    conclusion: NotRequired[str]
     resolved: bool
     report_id: CommunityReportId
 
@@ -1294,15 +1296,15 @@ class PostResponse(TypedDict):
 
 
 class CreatePost(TypedDict):
-    scheduled_publish_time_at: int
-    tags: list["CommunityTagId"]
-    custom_thumbnail: str
-    language_id: LanguageId
-    nsfw: bool
-    honeypot: str
-    alt_text: str
-    body: str
-    url: str
+    scheduled_publish_time_at: NotRequired[int]
+    tags: NotRequired[list["CommunityTagId"]]
+    custom_thumbnail: NotRequired[str]
+    language_id: NotRequired[LanguageId]
+    nsfw: NotRequired[bool]
+    honeypot: NotRequired[str]
+    alt_text: NotRequired[str]
+    body: NotRequired[str]
+    url: NotRequired[str]
     community_id: CommunityId
     name: str
 
@@ -1315,26 +1317,26 @@ class GetPostResponse(TypedDict):
 
 
 class GetPostI(TypedDict):
-    comment_id: CommentId
-    id: PostId
+    comment_id: NotRequired[CommentId]
+    id: NotRequired[PostId]
 
 
 class EditPost(TypedDict):
-    tags: list["CommunityTagId"]
-    scheduled_publish_time_at: int
-    custom_thumbnail: str
-    language_id: LanguageId
-    nsfw: bool
-    alt_text: str
-    body: str
-    url: str
-    name: str
+    tags: NotRequired[list["CommunityTagId"]]
+    scheduled_publish_time_at: NotRequired[int]
+    custom_thumbnail: NotRequired[str]
+    language_id: NotRequired[LanguageId]
+    nsfw: NotRequired[bool]
+    alt_text: NotRequired[str]
+    body: NotRequired[str]
+    url: NotRequired[str]
+    name: NotRequired[str]
     post_id: PostId
 
 
 class ModEditPost(TypedDict):
-    tags: list["CommunityTagId"]
-    nsfw: bool
+    tags: NotRequired[list["CommunityTagId"]]
+    nsfw: NotRequired[bool]
     post_id: PostId
 
 
@@ -1349,7 +1351,7 @@ class DeletePost(TypedDict):
 
 
 class RemovePost(TypedDict):
-    remove_children: bool
+    remove_children: NotRequired[bool]
     reason: str
     removed: bool
     post_id: PostId
@@ -1383,37 +1385,37 @@ class FeaturePost(TypedDict):
 
 
 class PagedResponse_PostView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["PostView"]
 
 
 class GetPostsI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    tag_id: CommunityTagId
-    search_url_only: bool
-    search_title_only: bool
-    search_term: str
-    no_comments_only: bool
-    mark_as_read: bool
-    hide_posts_with_media: bool
-    show_nsfw: bool
-    show_read: bool
-    show_hidden: bool
-    multi_community_name: str
-    multi_community_id: MultiCommunityId
-    creator_username: str
-    creator_id: PersonId
-    community_name: str
-    community_id: CommunityId
-    time_range_seconds: int
-    sort: PostSortType
-    type_: ListingType
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    tag_id: NotRequired[CommunityTagId]
+    search_url_only: NotRequired[bool]
+    search_title_only: NotRequired[bool]
+    search_term: NotRequired[str]
+    no_comments_only: NotRequired[bool]
+    mark_as_read: NotRequired[bool]
+    hide_posts_with_media: NotRequired[bool]
+    show_nsfw: NotRequired[bool]
+    show_read: NotRequired[bool]
+    show_hidden: NotRequired[bool]
+    multi_community_name: NotRequired[str]
+    multi_community_id: NotRequired[MultiCommunityId]
+    creator_username: NotRequired[str]
+    creator_id: NotRequired[PersonId]
+    community_name: NotRequired[str]
+    community_id: NotRequired[CommunityId]
+    time_range_seconds: NotRequired[int]
+    sort: NotRequired[PostSortType]
+    type_: NotRequired[ListingType]
 
 
 class CreatePostLike(TypedDict):
-    is_upvote: bool
+    is_upvote: NotRequired[bool]
     post_id: PostId
 
 
@@ -1425,14 +1427,14 @@ class VoteView(TypedDict):
 
 
 class PagedResponse_VoteView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["VoteView"]
 
 
 class ListPostLikesI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
     post_id: PostId
 
 
@@ -1442,15 +1444,15 @@ class SavePost(TypedDict):
 
 
 class PostReport(TypedDict):
-    conclusion: str
+    conclusion: NotRequired[str]
     violates_instance_rules: bool
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
-    resolver_id: PersonId
+    resolver_id: NotRequired[PersonId]
     resolved: bool
     reason: str
-    original_post_body: str
-    original_post_url: DbUrl
+    original_post_body: NotRequired[str]
+    original_post_url: NotRequired[DbUrl]
     original_post_name: str
     post_id: PostId
     creator_id: PersonId
@@ -1459,16 +1461,16 @@ class PostReport(TypedDict):
 
 class PostReportView(TypedDict):
     tags: CommunityTagsView
-    creator_community_ban_expires_at: str
+    creator_community_ban_expires_at: NotRequired[str]
     creator_banned_from_community: bool
-    creator_ban_expires_at: str
+    creator_ban_expires_at: NotRequired[str]
     creator_banned: bool
     creator_is_moderator: bool
     creator_is_admin: bool
-    resolver: Person
-    person_actions: PersonActions
-    post_actions: PostActions
-    community_actions: CommunityActions
+    resolver: NotRequired[Person]
+    person_actions: NotRequired[PersonActions]
+    post_actions: NotRequired[PostActions]
+    community_actions: NotRequired[CommunityActions]
     post_creator: Person
     creator: Person
     community: Community
@@ -1481,27 +1483,27 @@ class PostReportResponse(TypedDict):
 
 
 class CreatePostReport(TypedDict):
-    violates_instance_rules: bool
+    violates_instance_rules: NotRequired[bool]
     reason: str
     post_id: PostId
 
 
 class ResolvePostReport(TypedDict):
-    conclusion: str
+    conclusion: NotRequired[str]
     resolved: bool
     report_id: PostReportId
 
 
 class LinkMetadata(TypedDict):
-    video_height: int
-    video_width: int
-    embed_video_url: DbUrl
-    image_height: int
-    image_width: int
-    image: DbUrl
-    description: str
-    title: str
-    content_type: str
+    video_height: NotRequired[int]
+    video_width: NotRequired[int]
+    embed_video_url: NotRequired[DbUrl]
+    image_height: NotRequired[int]
+    image_width: NotRequired[int]
+    image: NotRequired[DbUrl]
+    description: NotRequired[str]
+    title: NotRequired[str]
+    content_type: NotRequired[str]
 
 
 class GetSiteMetadataResponse(TypedDict):
@@ -1517,15 +1519,15 @@ class CommentResponse(TypedDict):
 
 
 class CreateComment(TypedDict):
-    language_id: LanguageId
-    parent_id: CommentId
+    language_id: NotRequired[LanguageId]
+    parent_id: NotRequired[CommentId]
     post_id: PostId
     content: str
 
 
 class EditComment(TypedDict):
-    language_id: LanguageId
-    content: str
+    language_id: NotRequired[LanguageId]
+    content: NotRequired[str]
     comment_id: CommentId
 
 
@@ -1535,7 +1537,7 @@ class DeleteComment(TypedDict):
 
 
 class RemoveComment(TypedDict):
-    remove_children: bool
+    remove_children: NotRequired[bool]
     reason: str
     removed: bool
     comment_id: CommentId
@@ -1548,13 +1550,13 @@ class LockComment(TypedDict):
 
 
 class CreateCommentLike(TypedDict):
-    is_upvote: bool
+    is_upvote: NotRequired[bool]
     comment_id: CommentId
 
 
 class ListCommentLikesI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
     comment_id: CommentId
 
 
@@ -1569,25 +1571,25 @@ class DistinguishComment(TypedDict):
 
 
 class PagedResponse_CommentView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["CommentView"]
 
 
 class GetCommentsI(TypedDict):
-    search_term: str
-    parent_id: CommentId
-    post_id: PostId
-    creator_username: str
-    creator_id: PersonId
-    community_name: str
-    community_id: CommunityId
-    limit: int
-    page_cursor: PaginationCursor
-    max_depth: int
-    time_range_seconds: int
-    sort: CommentSortType
-    type_: ListingType
+    search_term: NotRequired[str]
+    parent_id: NotRequired[CommentId]
+    post_id: NotRequired[PostId]
+    creator_username: NotRequired[str]
+    creator_id: NotRequired[PersonId]
+    community_name: NotRequired[str]
+    community_id: NotRequired[CommunityId]
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    max_depth: NotRequired[int]
+    time_range_seconds: NotRequired[int]
+    sort: NotRequired[CommentSortType]
+    type_: NotRequired[ListingType]
 
 
 class CommentSlimView(TypedDict):
@@ -1596,15 +1598,15 @@ class CommentSlimView(TypedDict):
     creator_banned: bool
     can_mod: bool
     creator_is_admin: bool
-    person_actions: PersonActions
-    comment_actions: CommentActions
+    person_actions: NotRequired[PersonActions]
+    comment_actions: NotRequired[CommentActions]
     creator: Person
     comment: Comment
 
 
 class PagedResponse_CommentSlimView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["CommentSlimView"]
 
 
@@ -1618,11 +1620,11 @@ class CreateCommentWarning(TypedDict):
 
 
 class CommentReport(TypedDict):
-    conclusion: str
+    conclusion: NotRequired[str]
     violates_instance_rules: bool
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
-    resolver_id: PersonId
+    resolver_id: NotRequired[PersonId]
     resolved: bool
     reason: str
     original_comment_text: str
@@ -1633,16 +1635,16 @@ class CommentReport(TypedDict):
 
 class CommentReportView(TypedDict):
     tags: CommunityTagsView
-    creator_community_ban_expires_at: str
+    creator_community_ban_expires_at: NotRequired[str]
     creator_banned_from_community: bool
-    creator_ban_expires_at: str
+    creator_ban_expires_at: NotRequired[str]
     creator_banned: bool
     creator_is_moderator: bool
     creator_is_admin: bool
-    community_actions: CommunityActions
-    person_actions: PersonActions
-    resolver: Person
-    comment_actions: CommentActions
+    community_actions: NotRequired[CommunityActions]
+    person_actions: NotRequired[PersonActions]
+    resolver: NotRequired[Person]
+    comment_actions: NotRequired[CommentActions]
     comment_creator: Person
     creator: Person
     community: Community
@@ -1656,13 +1658,13 @@ class CommentReportResponse(TypedDict):
 
 
 class CreateCommentReport(TypedDict):
-    violates_instance_rules: bool
+    violates_instance_rules: NotRequired[bool]
     reason: str
     comment_id: CommentId
 
 
 class ResolveCommentReport(TypedDict):
-    conclusion: str
+    conclusion: NotRequired[str]
     resolved: bool
     report_id: CommentReportId
 
@@ -1672,7 +1674,7 @@ class PrivateMessage(TypedDict):
     removed: bool
     local: bool
     ap_id: DbUrl
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     deleted: bool
     content: str
@@ -1707,10 +1709,10 @@ class DeletePrivateMessage(TypedDict):
 
 
 class PrivateMessageReport(TypedDict):
-    conclusion: str
-    updated_at: str
+    conclusion: NotRequired[str]
+    updated_at: NotRequired[str]
     published_at: str
-    resolver_id: PersonId
+    resolver_id: NotRequired[PersonId]
     resolved: bool
     reason: str
     original_pm_text: str
@@ -1720,10 +1722,10 @@ class PrivateMessageReport(TypedDict):
 
 
 class PrivateMessageReportView(TypedDict):
-    creator_ban_expires_at: str
+    creator_ban_expires_at: NotRequired[str]
     creator_banned: bool
     creator_is_admin: bool
-    resolver: Person
+    resolver: NotRequired[Person]
     private_message_creator: Person
     creator: Person
     private_message: PrivateMessage
@@ -1740,7 +1742,7 @@ class CreatePrivateMessageReport(TypedDict):
 
 
 class ResolvePrivateMessageReport(TypedDict):
-    conclusion: str
+    conclusion: NotRequired[str]
     resolved: bool
     report_id: PrivateMessageReportId
 
@@ -1748,26 +1750,26 @@ class ResolvePrivateMessageReport(TypedDict):
 class LoginResponse(TypedDict):
     verify_email_sent: bool
     registration_created: bool
-    jwt: SensitiveString
+    jwt: NotRequired[SensitiveString]
 
 
 class Register(TypedDict):
-    token: str
-    stay_logged_in: bool
-    answer: str
-    honeypot: str
-    captcha_answer: str
-    captcha_uuid: str
-    email: SensitiveString
-    show_nsfw: bool
+    token: NotRequired[str]
+    stay_logged_in: NotRequired[bool]
+    answer: NotRequired[str]
+    honeypot: NotRequired[str]
+    captcha_answer: NotRequired[str]
+    captcha_uuid: NotRequired[str]
+    email: NotRequired[SensitiveString]
+    show_nsfw: NotRequired[bool]
     password_verify: SensitiveString
     password: SensitiveString
     username: str
 
 
 class Login(TypedDict):
-    stay_logged_in: bool
-    totp_2fa_token: str
+    stay_logged_in: NotRequired[bool]
+    totp_2fa_token: NotRequired[str]
     password: SensitiveString
     username_or_email: SensitiveString
 
@@ -1775,29 +1777,29 @@ class Login(TypedDict):
 class GetPersonDetailsResponse(TypedDict):
     multi_communities_created: list["MultiCommunityView"]
     moderates: list["CommunityModeratorView"]
-    site: Site
+    site: NotRequired[Site]
     person_view: PersonView
 
 
 class GetPersonDetailsI(TypedDict):
-    username: str
-    person_id: PersonId
+    username: NotRequired[str]
+    person_id: NotRequired[PersonId]
 
 
 class PagedResponse_PostCommentCombinedView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["PostCommentCombinedView"]
 
 
 class ListPersonContentI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    community_name: str
-    community_id: CommunityId
-    username: str
-    person_id: PersonId
-    type_: PersonContentType
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    community_name: NotRequired[str]
+    community_id: NotRequired[CommunityId]
+    username: NotRequired[str]
+    person_id: NotRequired[PersonId]
+    type_: NotRequired[PersonContentType]
 
 
 class NotePerson(TypedDict):
@@ -1806,40 +1808,40 @@ class NotePerson(TypedDict):
 
 
 class PagedResponse_PersonView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["PersonView"]
 
 
 class ListPersonsI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    community_id: CommunityId
-    search_title_only: bool
-    search_term: str
-    sort: PersonSortType
-    type_: PersonListingType
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    community_id: NotRequired[CommunityId]
+    search_title_only: NotRequired[bool]
+    search_term: NotRequired[str]
+    sort: NotRequired[PersonSortType]
+    type_: NotRequired[PersonListingType]
 
 
 class BanPerson(TypedDict):
-    expires_at: int
+    expires_at: NotRequired[int]
     reason: str
-    remove_or_restore_data: bool
+    remove_or_restore_data: NotRequired[bool]
     ban: bool
     person_id: PersonId
 
 
 class PagedResponse_LocalUserView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["LocalUserView"]
 
 
 class AdminListUsersI(TypedDict):
-    limit: int
-    sort: LocalUserSortType
-    page_cursor: PaginationCursor
-    banned_only: bool
+    limit: NotRequired[int]
+    sort: NotRequired[LocalUserSortType]
+    page_cursor: NotRequired[PaginationCursor]
+    banned_only: NotRequired[bool]
 
 
 class BlockPerson(TypedDict):
@@ -1854,12 +1856,12 @@ class CaptchaResponse(TypedDict):
 
 
 class GetCaptchaResponse(TypedDict):
-    ok: CaptchaResponse
+    ok: NotRequired[CaptchaResponse]
 
 
 class DeleteAccount(TypedDict):
     delete_content: bool
-    totp_2fa_token: str
+    totp_2fa_token: NotRequired[str]
     password: SensitiveString
 
 
@@ -1879,65 +1881,65 @@ class MarkNotificationAsRead(TypedDict):
 
 
 class SaveUserSettings(TypedDict):
-    show_person_votes: bool
-    hide_posts_with_media: bool
-    auto_mark_fetched_posts_as_read: bool
-    show_upvote_percentage: bool
-    show_downvotes: VoteShow
-    show_upvotes: bool
-    show_score: bool
-    collapse_bot_comments: bool
-    private_messages_enabled: bool
-    animated_images_enabled: bool
-    infinite_scroll_enabled: bool
-    open_links_in_new_tab: bool
-    blocking_keywords: list[str]
-    discussion_languages: list["LanguageId"]
-    show_read_posts: bool
-    show_bot_accounts: bool
-    bot_account: bool
-    send_notifications_to_email: bool
-    low_bandwidth_mode: LowBandwidthMode
-    show_media: bool
-    show_avatars: bool
-    matrix_user_id: str
-    bio: str
-    display_name: str
-    interface_language: str
-    default_comment_sort_type: CommentSortType
-    default_items_per_page: int
-    default_post_time_range_seconds: int
-    default_post_sort_type: PostSortType
-    post_listing_mode: PostListingMode
-    default_listing_type: ListingType
-    theme: str
-    blur_nsfw: bool
-    show_nsfw: bool
+    show_person_votes: NotRequired[bool]
+    hide_posts_with_media: NotRequired[bool]
+    auto_mark_fetched_posts_as_read: NotRequired[bool]
+    show_upvote_percentage: NotRequired[bool]
+    show_downvotes: NotRequired[VoteShow]
+    show_upvotes: NotRequired[bool]
+    show_score: NotRequired[bool]
+    collapse_bot_comments: NotRequired[bool]
+    private_messages_enabled: NotRequired[bool]
+    animated_images_enabled: NotRequired[bool]
+    infinite_scroll_enabled: NotRequired[bool]
+    open_links_in_new_tab: NotRequired[bool]
+    blocking_keywords: NotRequired[list[str]]
+    discussion_languages: NotRequired[list["LanguageId"]]
+    show_read_posts: NotRequired[bool]
+    show_bot_accounts: NotRequired[bool]
+    bot_account: NotRequired[bool]
+    send_notifications_to_email: NotRequired[bool]
+    low_bandwidth_mode: NotRequired[LowBandwidthMode]
+    show_media: NotRequired[bool]
+    show_avatars: NotRequired[bool]
+    matrix_user_id: NotRequired[str]
+    bio: NotRequired[str]
+    display_name: NotRequired[str]
+    interface_language: NotRequired[str]
+    default_comment_sort_type: NotRequired[CommentSortType]
+    default_items_per_page: NotRequired[int]
+    default_post_time_range_seconds: NotRequired[int]
+    default_post_sort_type: NotRequired[PostSortType]
+    post_listing_mode: NotRequired[PostListingMode]
+    default_listing_type: NotRequired[ListingType]
+    theme: NotRequired[str]
+    blur_nsfw: NotRequired[bool]
+    show_nsfw: NotRequired[bool]
 
 
 class ChangePassword(TypedDict):
-    stay_logged_in: bool
-    totp_2fa_token: str
+    stay_logged_in: NotRequired[bool]
+    totp_2fa_token: NotRequired[str]
     new_password_verify: SensitiveString
     new_password: SensitiveString
     old_password: SensitiveString
 
 
 class ChangeEmail(TypedDict):
-    totp_2fa_token: str
+    totp_2fa_token: NotRequired[str]
     email: SensitiveString
     old_password: SensitiveString
 
 
 class Notification(TypedDict):
     creator_id: PersonId
-    modlog_id: ModlogId
-    private_message_id: PrivateMessageId
-    post_id: PostId
+    modlog_id: NotRequired[ModlogId]
+    private_message_id: NotRequired[PrivateMessageId]
+    post_id: NotRequired[PostId]
     kind: NotificationType
     published_at: str
     read: bool
-    comment_id: CommentId
+    comment_id: NotRequired[CommentId]
     recipient_id: PersonId
     id: NotificationId
 
@@ -1948,17 +1950,17 @@ class NotificationView(TypedDict):
 
 
 class PagedResponse_NotificationView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["NotificationView"]
 
 
 class ListNotificationsI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    creator_id: PersonId
-    unread_only: bool
-    type_: NotificationTypeFilter
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    creator_id: NotRequired[PersonId]
+    unread_only: NotRequired[bool]
+    type_: NotRequired[NotificationTypeFilter]
 
 
 class VerifyEmail(TypedDict):
@@ -1970,27 +1972,27 @@ class ResendVerificationEmail(TypedDict):
 
 
 class ListPersonSavedI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    search_term: str
-    type_: PersonContentType
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    search_term: NotRequired[str]
+    type_: NotRequired[PersonContentType]
 
 
 class ListPersonReadI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
 
 
 class ListPersonHiddenI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
 
 
 class ListPersonLikedI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    like_type: LikeType
-    type_: PersonContentType
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    like_type: NotRequired[LikeType]
+    type_: NotRequired[PersonContentType]
 
 
 class AddAdminResponse(TypedDict):
@@ -2003,32 +2005,32 @@ class AddAdmin(TypedDict):
 
 
 class RegistrationApplication(TypedDict):
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
-    deny_reason: str
-    admin_id: PersonId
+    deny_reason: NotRequired[str]
+    admin_id: NotRequired[PersonId]
     answer: str
     local_user_id: LocalUserId
     id: RegistrationApplicationId
 
 
 class RegistrationApplicationView(TypedDict):
-    admin: Person
+    admin: NotRequired[Person]
     creator: Person
     creator_local_user: LocalUser
     registration_application: RegistrationApplication
 
 
 class PagedResponse_RegistrationApplicationView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["RegistrationApplicationView"]
 
 
 class ListRegistrationApplicationsI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    unread_only: bool
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    unread_only: NotRequired[bool]
 
 
 class RegistrationApplicationResponse(TypedDict):
@@ -2036,7 +2038,7 @@ class RegistrationApplicationResponse(TypedDict):
 
 
 class ApproveRegistrationApplication(TypedDict):
-    deny_reason: str
+    deny_reason: NotRequired[str]
     approve: bool
     id: RegistrationApplicationId
 
@@ -2066,7 +2068,7 @@ class PurgeComment(TypedDict):
 
 
 class CustomEmoji(TypedDict):
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
     category: str
     alt_text: str
@@ -2098,11 +2100,11 @@ class CreateCustomEmoji(TypedDict):
 
 
 class EditCustomEmoji(TypedDict):
-    keywords: list[str]
-    alt_text: str
-    image_url: DbUrl
-    shortcode: str
-    category: str
+    keywords: NotRequired[list[str]]
+    alt_text: NotRequired[str]
+    image_url: NotRequired[DbUrl]
+    shortcode: NotRequired[str]
+    category: NotRequired[str]
     id: CustomEmojiId
 
 
@@ -2115,7 +2117,7 @@ class ListCustomEmojisResponse(TypedDict):
 
 
 class ListCustomEmojisI(TypedDict):
-    category: str
+    category: NotRequired[str]
 
 
 class TaglineResponse(TypedDict):
@@ -2136,28 +2138,28 @@ class DeleteTagline(TypedDict):
 
 
 class PagedResponse_Tagline_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["Tagline"]
 
 
 class ListTaglinesI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
 
 
 class CreateCommunityTag(TypedDict):
-    color: TagColor
-    summary: str
-    display_name: str
+    color: NotRequired[TagColor]
+    summary: NotRequired[str]
+    display_name: NotRequired[str]
     name: str
     community_id: CommunityId
 
 
 class EditCommunityTag(TypedDict):
-    color: TagColor
-    summary: str
-    display_name: str
+    color: NotRequired[TagColor]
+    summary: NotRequired[str]
+    display_name: NotRequired[str]
     tag_id: CommunityTagId
 
 
@@ -2167,11 +2169,11 @@ class DeleteCommunityTag(TypedDict):
 
 
 class CreateOAuthProvider(TypedDict):
-    username_claim: str
-    enabled: bool
-    use_pkce: bool
-    account_linking_enabled: bool
-    auto_verify_email: bool
+    username_claim: NotRequired[str]
+    enabled: NotRequired[bool]
+    use_pkce: NotRequired[bool]
+    account_linking_enabled: NotRequired[bool]
+    auto_verify_email: NotRequired[bool]
     scopes: str
     client_secret: str
     client_id: str
@@ -2184,18 +2186,18 @@ class CreateOAuthProvider(TypedDict):
 
 
 class EditOAuthProvider(TypedDict):
-    username_claim: str
-    enabled: bool
-    use_pkce: bool
-    account_linking_enabled: bool
-    auto_verify_email: bool
-    scopes: str
-    client_secret: str
-    id_claim: str
-    userinfo_endpoint: str
-    token_endpoint: str
-    authorization_endpoint: str
-    display_name: str
+    username_claim: NotRequired[str]
+    enabled: NotRequired[bool]
+    use_pkce: NotRequired[bool]
+    account_linking_enabled: NotRequired[bool]
+    auto_verify_email: NotRequired[bool]
+    scopes: NotRequired[str]
+    client_secret: NotRequired[str]
+    id_claim: NotRequired[str]
+    userinfo_endpoint: NotRequired[str]
+    token_endpoint: NotRequired[str]
+    authorization_endpoint: NotRequired[str]
+    display_name: NotRequired[str]
     id: OAuthProviderId
 
 
@@ -2204,73 +2206,73 @@ class DeleteOAuthProvider(TypedDict):
 
 
 class AuthenticateWithOauth(TypedDict):
-    stay_logged_in: bool
-    totp_2fa_token: str
-    pkce_code_verifier: str
-    answer: str
-    username: str
-    show_nsfw: bool
+    stay_logged_in: NotRequired[bool]
+    totp_2fa_token: NotRequired[str]
+    pkce_code_verifier: NotRequired[str]
+    answer: NotRequired[str]
+    username: NotRequired[str]
+    show_nsfw: NotRequired[bool]
     redirect_uri: str
     oauth_provider_id: OAuthProviderId
     code: str
 
 
 class FederationQueueState(TypedDict):
-    last_retry_at: str
+    last_retry_at: NotRequired[str]
     fail_count: int
-    last_successful_published_time_at: str
-    last_successful_id: ActivityId
+    last_successful_published_time_at: NotRequired[str]
+    last_successful_id: NotRequired[ActivityId]
     instance_id: InstanceId
 
 
 class FederationBlockList(TypedDict):
-    expires_at: str
-    updated_at: str
+    expires_at: NotRequired[str]
+    updated_at: NotRequired[str]
     published_at: str
 
 
 class FederationAllowList(TypedDict):
-    updated_at: str
+    updated_at: NotRequired[str]
     published_at: str
 
 
 class FederatedInstanceView(TypedDict):
-    allowed: FederationAllowList
-    blocked: FederationBlockList
-    queue_state: FederationQueueState
-    site: Site
+    allowed: NotRequired[FederationAllowList]
+    blocked: NotRequired[FederationBlockList]
+    queue_state: NotRequired[FederationQueueState]
+    site: NotRequired[Site]
     instance: Instance
 
 
 class PagedResponse_FederatedInstanceView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["FederatedInstanceView"]
 
 
 class GetFederatedInstancesI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
     kind: GetFederatedInstancesKind
-    domain_filter: str
+    domain_filter: NotRequired[str]
 
 
 class PagedResponse_ReportCombinedView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["ReportCombinedView"]
 
 
 class ListReportsI(TypedDict):
-    my_reports_only: bool
-    show_community_rule_violations: bool
-    limit: int
-    page_cursor: PaginationCursor
-    sort: ReportSortType
-    community_id: CommunityId
-    post_id: PostId
-    type_: ReportType
-    unresolved_only: bool
+    my_reports_only: NotRequired[bool]
+    show_community_rule_violations: NotRequired[bool]
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    sort: NotRequired[ReportSortType]
+    community_id: NotRequired[CommunityId]
+    post_id: NotRequired[PostId]
+    type_: NotRequired[ReportType]
+    unresolved_only: NotRequired[bool]
 
 
 class UserBlockInstanceCommunitiesParams(TypedDict):
@@ -2284,7 +2286,7 @@ class UserBlockInstancePersonsParams(TypedDict):
 
 
 class AdminBlockInstanceParams(TypedDict):
-    expires_at: int
+    expires_at: NotRequired[int]
     reason: str
     block: bool
     instance: str
@@ -2314,17 +2316,17 @@ class MultiCommunityResponse(TypedDict):
 
 
 class CreateMultiCommunity(TypedDict):
-    sidebar: str
-    summary: str
-    title: str
+    sidebar: NotRequired[str]
+    summary: NotRequired[str]
+    title: NotRequired[str]
     name: str
 
 
 class EditMultiCommunity(TypedDict):
-    deleted: bool
-    sidebar: str
-    summary: str
-    title: str
+    deleted: NotRequired[bool]
+    sidebar: NotRequired[str]
+    summary: NotRequired[str]
+    title: NotRequired[str]
     id: MultiCommunityId
 
 
@@ -2334,8 +2336,8 @@ class GetMultiCommunityResponse(TypedDict):
 
 
 class GetMultiCommunityI(TypedDict):
-    name: str
-    id: MultiCommunityId
+    name: NotRequired[str]
+    id: NotRequired[MultiCommunityId]
 
 
 class CreateOrDeleteMultiCommunityEntry(TypedDict):
@@ -2344,20 +2346,20 @@ class CreateOrDeleteMultiCommunityEntry(TypedDict):
 
 
 class PagedResponse_MultiCommunityView_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["MultiCommunityView"]
 
 
 class ListMultiCommunitiesI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
-    search_title_only: bool
-    search_term: str
-    time_range_seconds: int
-    creator_id: PersonId
-    sort: MultiCommunitySortType
-    type_: MultiCommunityListingType
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
+    search_title_only: NotRequired[bool]
+    search_term: NotRequired[str]
+    time_range_seconds: NotRequired[int]
+    creator_id: NotRequired[PersonId]
+    sort: NotRequired[MultiCommunitySortType]
+    type_: NotRequired[MultiCommunityListingType]
 
 
 class FollowMultiCommunity(TypedDict):
@@ -2377,9 +2379,9 @@ class EditPostNotifications(TypedDict):
 
 class LocalUserInvite(TypedDict):
     published_at: str
-    expires_at: str
+    expires_at: NotRequired[str]
     uses_count: int
-    max_uses: int
+    max_uses: NotRequired[int]
     token: str
     id: InvitationId
 
@@ -2389,8 +2391,8 @@ class CreateInvitationResponse(TypedDict):
 
 
 class CreateInvitation(TypedDict):
-    expires_at: str
-    max_uses: int
+    expires_at: NotRequired[str]
+    max_uses: NotRequired[int]
 
 
 class RevokeInvitation(TypedDict):
@@ -2398,45 +2400,45 @@ class RevokeInvitation(TypedDict):
 
 
 class PagedResponse_LocalUserInvite_(TypedDict):
-    prev_page: PaginationCursor
-    next_page: PaginationCursor
+    prev_page: NotRequired[PaginationCursor]
+    next_page: NotRequired[PaginationCursor]
     items: list["LocalUserInvite"]
 
 
 class ListInvitationsI(TypedDict):
-    limit: int
-    page_cursor: PaginationCursor
+    limit: NotRequired[int]
+    page_cursor: NotRequired[PaginationCursor]
 
 
 class NodeInfoSoftware(TypedDict):
-    homepage: str
-    repository: str
-    version: str
-    name: str
+    homepage: NotRequired[str]
+    repository: NotRequired[str]
+    version: NotRequired[str]
+    name: NotRequired[str]
 
 
 class NodeInfoUsers(TypedDict):
-    activeMonth: int
-    activeHalfyear: int
-    total: int
+    activeMonth: NotRequired[int]
+    activeHalfyear: NotRequired[int]
+    total: NotRequired[int]
 
 
 class NodeInfoUsage(TypedDict):
-    localComments: int
-    localPosts: int
-    users: NodeInfoUsers
+    localComments: NotRequired[int]
+    localPosts: NotRequired[int]
+    users: NotRequired[NodeInfoUsers]
 
 
 class NodeInfoServices(TypedDict):
-    outbound: list[str]
-    inbound: list[str]
+    outbound: NotRequired[list[str]]
+    inbound: NotRequired[list[str]]
 
 
 class NodeInfo(TypedDict):
-    metadata: dict[str, Any]
-    services: NodeInfoServices
-    openRegistrations: bool
-    usage: NodeInfoUsage
-    protocols: list[str]
-    software: NodeInfoSoftware
-    version: str
+    metadata: NotRequired[dict[str, Any]]
+    services: NotRequired[NodeInfoServices]
+    openRegistrations: NotRequired[bool]
+    usage: NotRequired[NodeInfoUsage]
+    protocols: NotRequired[list[str]]
+    software: NotRequired[NodeInfoSoftware]
+    version: NotRequired[str]
