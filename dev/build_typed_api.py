@@ -116,7 +116,7 @@ class SchemaParser:
         for opt in comp['enum']:
             lines.append(f"    {opt} = '{opt}'")
         lines.append('\n')
-        lines.append(f'{name}_Opts = Literal[')
+        lines.append(f'{name}_Opts: TypeAlias = Literal[')
         for opt in comp['enum']:
             lines.append(f"    '{opt}',")
         lines.append(']')
@@ -135,7 +135,10 @@ class SchemaParser:
                 prop,
             )
             if required_props and prop_name not in required_props:
-                prop_type = f'NotRequired[{prop_type} | None]'
+                if '"' not in prop_type:
+                    prop_type = f'NotRequired["{prop_type} | None"]'
+                else:
+                    prop_type = f'NotRequired[{prop_type} | None]'
             lines.append(f'    {prop_name}: {prop_type}')
         return '\n'.join(lines)
 
@@ -143,6 +146,11 @@ class SchemaParser:
         parsed = 'from __future__ import annotations\n\n'
         parsed += 'from enum import Enum\n'
         parsed += 'from typing import Any, Literal, TypeAlias, TypedDict\n\n'
+        # Future compat
+        # parsed += 'try:\n'
+        # parsed += '    from typing import NotRequired  # type: ignore (forwards compat)\n'
+        # parsed += 'except ImportError:\n'
+        # parsed += '    from typing_extensions import NotRequired\n'
         parsed += 'from typing_extensions import NotRequired\n'
         parsed += '\n'
 
@@ -198,10 +206,11 @@ class SchemaParser:
         sch = info["responses"]["200"]["content"]["application/json"]["schema"]
         if '$ref' in sch:
             type_string = self.convert_type(sch["$ref"])
+            mod = 'components'if type_string in self.components and self.is_typed_dict(self.components[type_string]) else 'schemas'
             if ' | ' in type_string:
-                type_string = ' | '.join([f'schemas.{t}' for t in type_string.split(" | ")])
+                type_string = ' | '.join([f'{mod}.{t}' for t in type_string.split(" | ")])
             else:
-                type_string = f'schemas.{type_string}'
+                type_string = f'{mod}.{type_string}'
             return type_string
         return self.convert_type(sch["type"])
 
@@ -236,12 +245,17 @@ class SchemaParser:
         if kwargs:
             parsed += kwargs
         parsed += f'    ) -> {return_type}:\n'
+        nl = "\n"
         if doc := req_info.get("summary"):
-            doc = textwrap.indent(doc, prefix=" " * 8).lstrip() + '\n'
+            doc = str(doc)
+            wrapped = textwrap.wrap(doc)
+            wrapped[0] = wrapped[0].replace('. ', '.\n\n', 1)
+            doc = textwrap.indent(nl.join(wrapped), prefix=" " * 8).lstrip() + '\n'
+
             if raw_params:
                 doc += '\n        Params:\n'
             for p_name, p_info in raw_params.items():
-                doc += f'            {p_name}: {textwrap.indent(p_info["doc"], prefix=" " * 16).lstrip()}\n'
+                doc += f'            {p_name}: {textwrap.indent(nl.join(textwrap.wrap(p_info["doc"])), prefix=" " * 16).lstrip()}\n'
             if return_type:
                 doc += f'\n        Returns:\n            {return_type}'
             parsed += f'        """{doc}'
@@ -257,14 +271,17 @@ class SchemaParser:
     def build_method_body(self, method: str, path: str, req_info: dict[str, Any]) -> str:
         path = path.lstrip('/')
         path_parts = path.split('/')
+        is_api_endpoint = False
         # make api version formattable
-        version_formatter = ''
         if path_parts[1].startswith('v'):
-            version_formatter = '.format(version=self.version)'
-            path_parts[1] = '{version}'
+            is_api_endpoint = True
+            path_parts[1] = '{self.version}'
         path = '/'.join(path_parts)
         parsed = ''
-        parsed += f'        url = "/".join([self.url, "{path.rstrip("/")}"{version_formatter}])\n'
+        if is_api_endpoint:
+            parsed += f'        url = "/".join([self.url, f"{path.rstrip("/")}"])\n'
+        else:
+            parsed += f'        url = "/".join([self.url, "{path.rstrip("/")}"])\n'
         if (params := self.get_request_params(req_info)):
             parsed += '        params: dict[str, Any] | None = {\n'
             for p_name in params:
@@ -281,7 +298,12 @@ class SchemaParser:
             parsed += ', json=data'
         parsed += ')\n'
         parsed += '        r.raise_for_status()\n'
-        parsed += '        return r.json()\n\n'
+        rt = self.get_return_type(req_info)
+        if rt.startswith('components'):
+            parsed += f'        return {rt}(r.json())\n\n'
+        else:
+            parsed += '        # Compound views cannot resolve inner components, return raw response data\n'
+            parsed += '        return r.json()\n\n'
         return parsed
 
     def get_response_protocol(self) -> str:
@@ -310,8 +332,15 @@ class SchemaParser:
         parsed = 'from __future__ import annotations\n\n'
         parsed += 'from collections.abc import MutableMapping\n'
         parsed += 'from typing import Any, Generic, Protocol, TypeVar\n\n'
+        parsed += 'import components\n'
         parsed += 'import schemas\n'
-        parsed += 'from typing_extensions import Unpack\n\n\n'
+        # Future compat
+        # parsed += '\ntry:\n'
+        # parsed += '    from typing import Unpack  # type: ignore (forwards compat)\n'
+        # parsed += 'except ImportError:\n'
+        # parsed += '    from typing_extensions import Unpack\n'
+        parsed += 'from typing_extensions import Unpack\n'
+        parsed += '\n\n'
         parsed += self.get_response_protocol()
         parsed += '\n\n'
         parsed += self.get_client_protocol()

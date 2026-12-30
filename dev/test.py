@@ -1,6 +1,9 @@
-from typing import Final, TypeVar
+from datetime import datetime, timezone
+from io import TextIOWrapper
+from pathlib import Path
+from typing import Final, TypeVar, overload
 
-import schemas
+import components
 from endpoints import ClientLike, LemmyAPI
 from requests import Session
 
@@ -19,9 +22,9 @@ class Lemmy:
         password: str | None = None,
     ) -> None:
         url = url.rstrip('/')
-        self._allowed_versions = ['v4', 'v3', 'v2']
+        self._allowed_versions = ['v4']  # , 'v3', 'v2'
         client = Session()
-        self.api = self._get_api(url, client)
+        self.api, self._site = self._get_api(url, client)
         self.version: Final = self.api.version
 
         self.api.headers = {
@@ -35,32 +38,51 @@ class Lemmy:
         }
 
         self._is_logged_in = False
+        self._logged_in_at: datetime | None = None
         if username_or_email and password:
-            self.login(username_or_email, password)
+            self.login(username_or_email=username_or_email, password=password)
 
-    def _get_api(self, url: str, client: T) -> LemmyAPI[T]:
+    def _get_api(self, url: str, client: T) -> tuple[LemmyAPI[T], components.GetSiteResponse]:
         for version in self._allowed_versions:
             try:
                 api = LemmyAPI(client, base_url=url, version=version)
                 # Check a public endpoint with the current version
                 # to see if we get a 200
-                api.GetSite()
-                return api
+                site = api.GetSite()
+                return api, site
             except Exception:
                 continue
         raise RuntimeError(
-            f'{url}: Does not support any of {self._allowed_versions}'
+            f'{url}: Does not support any of {self._allowed_versions}',
         )
 
-    def login(self, username_or_email: str, password: str) -> None:
-        jwt = self.api.Login(
-            username_or_email=username_or_email,
-            password=password,
-        ).get('jwt', None)
-        if jwt is None:
-            raise PermissionError(f'Unable to login: {username_or_email}')
-        self.api.client.cookies['jwt'] = jwt
-        self._is_logged_in = True
+    def login(self, username_or_email: str, password: str,
+              *,
+              stay_logged_in: bool = False,
+              totp_2fa_token: str | None = None,
+        ) -> None:
+        """Login to the host instance.
+
+        Params:
+            username_or_email: ...
+            password: ...
+            stay_logged_in: ...
+            totp_2fa_token: ...
+        """
+        if not self.logged_in:
+            jwt = self.api.Login(
+                username_or_email=username_or_email,
+                password=password,
+                stay_logged_in=stay_logged_in,
+                totp_2fa_token=totp_2fa_token,
+            ).jwt
+            if jwt is None:
+                raise PermissionError(f'Unable to login: {username_or_email}')
+            self.api.client.cookies['jwt'] = jwt
+            self._is_logged_in = True
+            if stay_logged_in:
+                self._logged_in_at = None
+            self._logged_in_at = datetime.now(tz=timezone.utc)
 
     def logout(self) -> None:
         if self._is_logged_in:
@@ -72,35 +94,41 @@ class Lemmy:
         return self._is_logged_in
 
     @property
-    def me(self) -> schemas.MyUserInfo | None:
+    def me(self) -> components.MyUserInfo | None:
         if self.logged_in:
             return self.api.GetMyUser()
 
     @property
-    def nodeinfo(self) -> schemas.NodeInfo:
+    def nodeinfo(self) -> components.NodeInfo:
         return self.api.Nodeinfo()
 
     @property
-    def site(self) -> schemas.GetSiteResponse:
-        return self.api.GetSite()
+    def site(self) -> components.GetSiteResponse:
+        return self._site
 
-    @property
-    def communities(self) -> list[schemas.Community]:
-        if self.version in {'v2', 'v3'}:
-            key = 'communities'
-            page = self.api.ListCommunities(limit=1000)
-        else:
-            key = 'items'
-            page = self.api.ListCommunities()
-        communities = [c['community'] for c in page.get(key, [])]
-        while (next_page := page.get('next_page')) is not None:
+    def communities(self) -> list[components.Community]:
+        page = self.api.ListCommunities(sort='active_daily', type_='all')
+        communities = [components.Community(c['community']) for c in page.items]
+        while next_page := page.next_page:
             page = self.api.ListCommunities(page_cursor=next_page)
-            communities.extend([c['community'] for c in page.get(key, [])])
+            communities.extend([components.Community(c['community']) for c in page.items])
         return communities
+
+    @overload
+    def backup_user(self, to: None = None) -> str: ...
+    @overload
+    def backup_user(self, to: Path | str | TextIOWrapper) -> None: ...
+    def backup_user(self, to: Path | str | TextIOWrapper | None = None) -> str | None:
+        backup = self.api.ExportUserSettings()
+        if to is None:
+            return backup
+        if not isinstance(to, TextIOWrapper):
+            to = open(to, 'wt')
+        to.write(backup)
+        to.flush()
+        to.close()
 
 
 if __name__ == '__main__':
-    lemmy = Lemmy('https://lemmy.ml')
-    print(lemmy.nodeinfo.get('software', {}).get('repository'))
+    lemmy = Lemmy('https://ds9.lemmy.ml', username_or_email='pythorhead_2', password='PMg1yv!1^Y3cHrZ6Y0c$G*2q!M4PXn')
     print(lemmy.api.version)
-    lemmy.api.client.post
