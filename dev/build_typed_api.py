@@ -55,13 +55,18 @@ class SchemaParser:
         return spec.get('enum') is not None
 
     def _preload(self) -> None:
+        self.enums = set[str]()
         for name, schema in self._schema['components']['schemas'].items():
             schema = self._get_schema_dict(schema)
             for _, prop in (schema['properties'] or {}).items():
                 # deref
                 if '$ref' in prop:
-                    prop['type'] = prop.pop('$ref').split('/')[-1]
+                    prop['type'] = self.convert_type(prop.pop('$ref'))
             self.components[name] = schema
+            # We want to union Literal and Enum to allow either
+            # so do a pass, find the enums, and set their convert_type return to {name} | {name}_Opts
+            if self.is_enum(schema):
+                self.enums.add(name)
 
     def get_enum_type(self, type: str | None) -> str:
         if type == 'string':
@@ -72,13 +77,17 @@ class SchemaParser:
         if type_name == 'array':
             if comp and (items := comp['items']) is not None:
                 if '$ref' in items:
-                    return f'list["{self.convert_type(items["$ref"].split("/")[-1])}"]'
+                    return f'list["{self.convert_type(items["$ref"])}"]'
                 elif 'type' in items:
                     return f'list[{self.convert_type(items["type"])}]'
             return 'list[Any]'
 
         if type_name.startswith('#'):
-            return type_name.split('/')[-1]
+            type_name = type_name.split('/')[-1]
+            if type_name in self.enums:
+                # Join Enum and Literal to allow string or Enum.value args
+                return f'{type_name} | {type_name}_Opts'
+            return type_name
         if type_name == 'string':
             return 'str'
         if type_name == 'boolean':
@@ -100,11 +109,17 @@ class SchemaParser:
         return f'{name}: TypeAlias = {self.convert_type(comp.get("type") or "dict[str, Any]", comp=comp)}'
 
     def parse_enum(self, name: str, comp: Spec) -> str:
+        if comp['enum'] is None:
+            return ''
         header = f'class {name}({self.get_enum_type(comp["type"])}):'
         lines = [header]
-        if comp['enum'] is not None:
-            for opt in comp['enum']:
-                lines.append(f"    {opt} = '{opt}'")
+        for opt in comp['enum']:
+            lines.append(f"    {opt} = '{opt}'")
+        lines.append('\n')
+        lines.append(f'{name}_Opts = Literal[')
+        for opt in comp['enum']:
+            lines.append(f"    '{opt}',")
+        lines.append(']')
         return '\n'.join(lines)
 
     def parse_typed_dict(self, name: str, comp: Spec) -> str:
@@ -120,14 +135,14 @@ class SchemaParser:
                 prop,
             )
             if required_props and prop_name not in required_props:
-                prop_type = f'NotRequired[{prop_type}]'
+                prop_type = f'NotRequired[{prop_type} | None]'
             lines.append(f'    {prop_name}: {prop_type}')
         return '\n'.join(lines)
 
     def parse_schemas(self) -> str:
         parsed = 'from __future__ import annotations\n\n'
         parsed += 'from enum import Enum\n'
-        parsed += 'from typing import Any, TypeAlias, TypedDict\n\n'
+        parsed += 'from typing import Any, Literal, TypeAlias, TypedDict\n\n'
         parsed += 'from typing_extensions import NotRequired\n'
         parsed += '\n'
 
@@ -155,7 +170,7 @@ class SchemaParser:
             body = info["requestBody"]["content"]
             json_schema = body.get("application/json")
             if json_schema is not None:
-                return json_schema["schema"]["$ref"].split("/")[-1]
+                return self.convert_type(json_schema["schema"]["$ref"])
             form_schema = body.get("multipart/form-data")
             if form_schema is not None:
                 return 'PostImageRequest'
@@ -168,7 +183,10 @@ class SchemaParser:
             for param in sorted(info["parameters"], key=lambda p: p.get('required', False), reverse=True):
                 type_string = self.convert_type(param["schema"].get("type", param["schema"].get("$ref")))
                 if "$ref" in param["schema"]:
-                    type_string = f'schemas.{type_string}'
+                    if ' | ' in type_string:
+                        type_string = ' | '.join([f'schemas.{t}' for t in type_string.split(" | ")])
+                    else:
+                        type_string = f'schemas.{type_string}'
                 if not param["required"]:
                     type_string += ' | None = None'
                 params[str(param["name"])] = {'type': type_string, 'doc': str(param.get('description', '...'))}
@@ -177,13 +195,15 @@ class SchemaParser:
             return None
 
     def get_return_type(self, info: dict[str, Any]) -> str:
-        try:
-            return (
-                'schemas.'
-                + info["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].split("/")[-1]
-            )
-        except KeyError:
-            return self.convert_type(info["responses"]["200"]["content"]["application/json"]["schema"]["type"])
+        sch = info["responses"]["200"]["content"]["application/json"]["schema"]
+        if '$ref' in sch:
+            type_string = self.convert_type(sch["$ref"])
+            if ' | ' in type_string:
+                type_string = ' | '.join([f'schemas.{t}' for t in type_string.split(" | ")])
+            else:
+                type_string = f'schemas.{type_string}'
+            return type_string
+        return self.convert_type(sch["type"])
 
     def is_multipart(self, req_info: dict[str, Any]) -> bool:
         return 'requestBody' in req_info and '' in req_info['requestBody']['content']
@@ -250,7 +270,7 @@ class SchemaParser:
             for p_name in params:
                 parsed += f'            "{p_name}": {p_name},\n'
             parsed += '        }\n'
-            parsed += '        params = {k:v for k, v in params.items() if v is not None}\n'
+            parsed += '        params = {k: v for k, v in params.items() if v is not None}\n'
         has_body = 'requestBody' in req_info
         if has_body:
             parsed += '        data = {k: v for k, v in kwargs.items() if v is not None}\n'

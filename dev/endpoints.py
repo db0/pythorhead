@@ -243,7 +243,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -316,7 +316,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -350,8 +350,8 @@ class LemmyAPI(Generic[T]):
         comment_id: schemas.CommentId | None = None,
         post_id: schemas.PostId | None = None,
         other_person_id: schemas.PersonId | None = None,
-        listing_type: schemas.ListingType | None = None,
-        type_: schemas.ModlogKindFilter | None = None,
+        listing_type: schemas.ListingType | schemas.ListingType_Opts | None = None,
+        type_: schemas.ModlogKindFilter | schemas.ModlogKindFilter_Opts | None = None,
         community_id: schemas.CommunityId | None = None,
         mod_person_id: schemas.PersonId | None = None,
     ) -> schemas.PagedResponse_ModlogView_:
@@ -389,7 +389,7 @@ class LemmyAPI(Generic[T]):
             "community_id": community_id,
             "mod_person_id": mod_person_id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -402,9 +402,9 @@ class LemmyAPI(Generic[T]):
         show_nsfw: bool | None = None,
         post_url_only: bool | None = None,
         title_only: bool | None = None,
-        listing_type: schemas.ListingType | None = None,
+        listing_type: schemas.ListingType | schemas.ListingType_Opts | None = None,
         time_range_seconds: int | None = None,
-        type_: schemas.SearchType | None = None,
+        type_: schemas.SearchType | schemas.SearchType_Opts | None = None,
         creator_username: str | None = None,
         creator_id: schemas.PersonId | None = None,
         community_name: str | None = None,
@@ -449,7 +449,7 @@ class LemmyAPI(Generic[T]):
             "community_name": community_name,
             "community_id": community_id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -471,7 +471,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "q": q,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -512,7 +512,7 @@ class LemmyAPI(Generic[T]):
             "name": name,
             "id": id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -558,8 +558,8 @@ class LemmyAPI(Generic[T]):
         multi_community_id: schemas.MultiCommunityId | None = None,
         show_nsfw: bool | None = None,
         time_range_seconds: int | None = None,
-        sort: schemas.CommunitySortType | None = None,
-        type_: schemas.ListingType | None = None,
+        sort: schemas.CommunitySortType | schemas.CommunitySortType_Opts | None = None,
+        type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
     ) -> schemas.PagedResponse_CommunityView_:
         """List communities, with various filters.
 
@@ -591,7 +591,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -653,7 +653,7 @@ class LemmyAPI(Generic[T]):
             "all_communities": all_communities,
             "unread_only": unread_only,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -757,7 +757,7 @@ class LemmyAPI(Generic[T]):
     def GetRandomCommunity(
         self,
         show_nsfw: bool | None = None,
-        type_: schemas.ListingType | None = None,
+        type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
     ) -> schemas.CommunityResponse:
         """Get a random community.
 
@@ -774,7 +774,7 @@ class LemmyAPI(Generic[T]):
             "show_nsfw": show_nsfw,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -847,7 +847,7 @@ class LemmyAPI(Generic[T]):
             "comment_id": comment_id,
             "id": id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1033,8 +1033,8 @@ class LemmyAPI(Generic[T]):
         community_name: str | None = None,
         community_id: schemas.CommunityId | None = None,
         time_range_seconds: int | None = None,
-        sort: schemas.PostSortType | None = None,
-        type_: schemas.ListingType | None = None,
+        sort: schemas.PostSortType | schemas.PostSortType_Opts | None = None,
+        type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
     ) -> schemas.PagedResponse_PostView_:
         """Get / fetch posts, with various filters.
 
@@ -1091,7 +1091,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1135,7 +1135,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1205,7 +1205,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "url": url,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1275,7 +1275,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "id": id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1347,7 +1347,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1397,8 +1397,8 @@ class LemmyAPI(Generic[T]):
         page_cursor: schemas.PaginationCursor | None = None,
         max_depth: int | None = None,
         time_range_seconds: int | None = None,
-        sort: schemas.CommentSortType | None = None,
-        type_: schemas.ListingType | None = None,
+        sort: schemas.CommentSortType | schemas.CommentSortType_Opts | None = None,
+        type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
     ) -> schemas.PagedResponse_CommentView_:
         """Get / fetch comments.
 
@@ -1438,7 +1438,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1456,8 +1456,8 @@ class LemmyAPI(Generic[T]):
         page_cursor: schemas.PaginationCursor | None = None,
         max_depth: int | None = None,
         time_range_seconds: int | None = None,
-        sort: schemas.CommentSortType | None = None,
-        type_: schemas.ListingType | None = None,
+        sort: schemas.CommentSortType | schemas.CommentSortType_Opts | None = None,
+        type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
     ) -> schemas.PagedResponse_CommentSlimView_:
         """Get / fetch comments, but without the post or community.
 
@@ -1497,7 +1497,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1696,7 +1696,7 @@ class LemmyAPI(Generic[T]):
             "username": username,
             "person_id": person_id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1709,7 +1709,7 @@ class LemmyAPI(Generic[T]):
         community_id: schemas.CommunityId | None = None,
         username: str | None = None,
         person_id: schemas.PersonId | None = None,
-        type_: schemas.PersonContentType | None = None,
+        type_: schemas.PersonContentType | schemas.PersonContentType_Opts | None = None,
     ) -> schemas.PagedResponse_PostCommentCombinedView_:
         """List the content for a person.
 
@@ -1736,7 +1736,7 @@ class LemmyAPI(Generic[T]):
             "person_id": person_id,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1764,8 +1764,8 @@ class LemmyAPI(Generic[T]):
         community_id: schemas.CommunityId | None = None,
         search_title_only: bool | None = None,
         search_term: str | None = None,
-        sort: schemas.PersonSortType | None = None,
-        type_: schemas.PersonListingType | None = None,
+        sort: schemas.PersonSortType | schemas.PersonSortType_Opts | None = None,
+        type_: schemas.PersonListingType | schemas.PersonListingType_Opts | None = None,
     ) -> schemas.PagedResponse_PersonView_:
         """List persons.
 
@@ -1792,7 +1792,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1816,7 +1816,7 @@ class LemmyAPI(Generic[T]):
     def AdminListUsers(
         self,
         limit: int | None = None,
-        sort: schemas.LocalUserSortType | None = None,
+        sort: schemas.LocalUserSortType | schemas.LocalUserSortType_Opts | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
         banned_only: bool | None = None,
     ) -> schemas.PagedResponse_LocalUserView_:
@@ -1839,7 +1839,7 @@ class LemmyAPI(Generic[T]):
             "page_cursor": page_cursor,
             "banned_only": banned_only,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -1990,7 +1990,7 @@ class LemmyAPI(Generic[T]):
         page_cursor: schemas.PaginationCursor | None = None,
         creator_id: schemas.PersonId | None = None,
         unread_only: bool | None = None,
-        type_: schemas.NotificationTypeFilter | None = None,
+        type_: schemas.NotificationTypeFilter | schemas.NotificationTypeFilter_Opts | None = None,
     ) -> schemas.PagedResponse_NotificationView_:
         """Get your inbox (replies, comment mentions, post mentions, and messages)
 
@@ -2013,7 +2013,7 @@ class LemmyAPI(Generic[T]):
             "unread_only": unread_only,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2055,7 +2055,7 @@ class LemmyAPI(Generic[T]):
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
         search_term: str | None = None,
-        type_: schemas.PersonContentType | None = None,
+        type_: schemas.PersonContentType | schemas.PersonContentType_Opts | None = None,
     ) -> schemas.PagedResponse_PostCommentCombinedView_:
         """List your saved content.
 
@@ -2076,7 +2076,7 @@ class LemmyAPI(Generic[T]):
             "search_term": search_term,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2101,7 +2101,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2126,7 +2126,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2135,8 +2135,8 @@ class LemmyAPI(Generic[T]):
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-        like_type: schemas.LikeType | None = None,
-        type_: schemas.PersonContentType | None = None,
+        like_type: schemas.LikeType | schemas.LikeType_Opts | None = None,
+        type_: schemas.PersonContentType | schemas.PersonContentType_Opts | None = None,
     ) -> schemas.PagedResponse_PostCommentCombinedView_:
         """List your liked content.
 
@@ -2157,7 +2157,7 @@ class LemmyAPI(Generic[T]):
             "like_type": like_type,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2201,7 +2201,7 @@ class LemmyAPI(Generic[T]):
             "page_cursor": page_cursor,
             "unread_only": unread_only,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2239,7 +2239,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "person_id": person_id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2373,7 +2373,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "category": category,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2446,7 +2446,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2565,7 +2565,7 @@ class LemmyAPI(Generic[T]):
 
     def GetFederatedInstances(
         self,
-        kind: schemas.GetFederatedInstancesKind,
+        kind: schemas.GetFederatedInstancesKind | schemas.GetFederatedInstancesKind_Opts,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
         domain_filter: str | None = None,
@@ -2589,7 +2589,7 @@ class LemmyAPI(Generic[T]):
             "page_cursor": page_cursor,
             "domain_filter": domain_filter,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2600,10 +2600,10 @@ class LemmyAPI(Generic[T]):
         show_community_rule_violations: bool | None = None,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-        sort: schemas.ReportSortType | None = None,
+        sort: schemas.ReportSortType | schemas.ReportSortType_Opts | None = None,
         community_id: schemas.CommunityId | None = None,
         post_id: schemas.PostId | None = None,
-        type_: schemas.ReportType | None = None,
+        type_: schemas.ReportType | schemas.ReportType_Opts | None = None,
         unresolved_only: bool | None = None,
     ) -> schemas.PagedResponse_ReportCombinedView_:
         """List user reports.
@@ -2636,7 +2636,7 @@ class LemmyAPI(Generic[T]):
             "type_": type_,
             "unresolved_only": unresolved_only,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -2783,7 +2783,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "id": id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, params=params, json=data)
         r.raise_for_status()
@@ -2823,7 +2823,7 @@ class LemmyAPI(Generic[T]):
         params: dict[str, Any] | None = {
             "id": id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, params=params, json=data)
         r.raise_for_status()
@@ -2965,7 +2965,7 @@ class LemmyAPI(Generic[T]):
             "name": name,
             "id": id,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -3002,8 +3002,8 @@ class LemmyAPI(Generic[T]):
         search_term: str | None = None,
         time_range_seconds: int | None = None,
         creator_id: schemas.PersonId | None = None,
-        sort: schemas.MultiCommunitySortType | None = None,
-        type_: schemas.MultiCommunityListingType | None = None,
+        sort: schemas.MultiCommunitySortType | schemas.MultiCommunitySortType_Opts | None = None,
+        type_: schemas.MultiCommunityListingType | schemas.MultiCommunityListingType_Opts | None = None,
     ) -> schemas.PagedResponse_MultiCommunityView_:
         """..."""
 
@@ -3018,7 +3018,7 @@ class LemmyAPI(Generic[T]):
             "sort": sort,
             "type_": type_,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
@@ -3119,7 +3119,7 @@ class LemmyAPI(Generic[T]):
             "limit": limit,
             "page_cursor": page_cursor,
         }
-        params = {k:v for k, v in params.items() if v is not None}
+        params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
         return r.json()
