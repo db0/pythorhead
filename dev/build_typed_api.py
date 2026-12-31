@@ -224,7 +224,7 @@ class SchemaParser:
             '    image: bytes'
         )
 
-    def build_method_header(self, req_info: dict[str, Any]) -> str:
+    def build_method_header(self, req_info: dict[str, Any], with_components: bool = False) -> str:
         parsed = ''
         params = self.get_request_params(req_info)
         raw_params = params or {}
@@ -238,6 +238,8 @@ class SchemaParser:
             kwargs = '        **kwargs: Any,\n'
 
         return_type = self.get_return_type(req_info)
+        if not with_components and 'components.' in return_type:
+            return_type = return_type.replace('components.', 'schemas.')
         parsed += f'    def {req_info["operationId"]}(\n    '
         parsed += '    self,\n'
         if params:
@@ -268,7 +270,14 @@ class SchemaParser:
         parsed += '\n\n'
         return parsed
 
-    def build_method_body(self, method: str, path: str, req_info: dict[str, Any]) -> str:
+    def build_method_body(
+        self,
+        method: str,
+        path: str,
+        req_info: dict[str, Any],
+        as_async: bool = False,
+        with_components: bool = False,
+    ) -> str:
         path = path.lstrip('/')
         path_parts = path.split('/')
         is_api_endpoint = False
@@ -291,7 +300,10 @@ class SchemaParser:
         has_body = 'requestBody' in req_info
         if has_body:
             parsed += '        data = {k: v for k, v in kwargs.items() if v is not None}\n'
-        parsed += f'        r = self.client.{method}(url=url'
+        if as_async:
+            parsed += f'        r = await self.client.{method}(url=url'
+        else:
+            parsed += f'        r = self.client.{method}(url=url'
         if params:
             parsed += ', params=params'
         if has_body:
@@ -299,23 +311,23 @@ class SchemaParser:
         parsed += ')\n'
         parsed += '        r.raise_for_status()\n'
         rt = self.get_return_type(req_info)
-        if rt.startswith('components'):
+        if rt.startswith('components') and with_components:
             parsed += f'        return {rt}(r.json())\n\n'
         else:
-            parsed += '        # Compound views cannot resolve inner components, return raw response data\n'
             parsed += '        return r.json()\n\n'
         return parsed
 
     def get_response_protocol(self) -> str:
-        return (
+        response_like = (
         'class ResponseLike(Protocol):\n'
         '    """Protocol that defines minimal interface for Response objects."""\n'
         '    def raise_for_status(self) -> Any: ...\n'
         '    def json(self, **kwargs: Any) -> Any: ...\n'
         )
+        return response_like
 
-    def get_client_protocol(self) -> str:
-        return (
+    def get_client_protocol(self, as_async: bool = False) -> str:
+        client_like = (
         'class ClientLike(Protocol):\n'
         '    """Protocol that defines minimal interface for Client objects."""\n'
         '    def __init__(self, *args: Any, **kwargs: Any) -> None:\n'
@@ -327,8 +339,48 @@ class SchemaParser:
         '    def patch(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         '    def delete(self, *args: Any, **kwargs: Any) -> ResponseLike: ...\n'
         )
+        if as_async:
+            return client_like.replace('def ', 'async def ').replace('async def ', 'def ', 1)
+        return client_like
 
-    def parse_endpoints(self) -> str:
+    def get_lemmy_api(self) -> str:
+        return (
+            'T = TypeVar("T", bound=ClientLike)\n\n\n'
+            'class LemmyAPI(Generic[T]):\n'
+            '    def __init__(self, client: T, base_url: str | None = None, version: str | None = None) -> None:\n'
+            '        self.client = client\n'
+            '        self.version = version or "v4"\n\n'
+            '        # Allow httpx.Client base_url to bubble either way (arg takes precedence)\n'
+            '        self.base_url = base_url.rstrip("/") if base_url else str(getattr(self.client, "base_url", ""))\n'
+            '        if hasattr(self.client, "base_url"):\n'
+            '            setattr(self.client, "base_url", self.base_url)\n\n'
+            '    @property\n'
+            '    def url(self) -> str:\n'
+            '        """Get the base URL of the api"""\n'
+            '        return self.base_url or str(getattr(self.client, "base_url", ""))\n\n'
+            '    @url.setter\n'
+            '    def url(self, url: str) -> None:\n'
+            '        self.base_url = url\n'
+            '        # Allow passing to httpx Client objects\n'
+            '        if hasattr(self.client, "base_url"):\n'
+            '            setattr(self.client, "base_url", url)\n\n'
+            '    @property\n'
+            '    def headers(self) -> MutableMapping[str, str]:\n'
+            '        """Get the base client headers (attached to every request)"""\n'
+            '        return self.client.headers\n\n'
+            '    @headers.setter\n'
+            '    def headers(self, headers: MutableMapping[str, str]) -> None:\n'
+            '        self.client.headers = headers\n\n'
+            '    @property\n'
+            '    def cookies(self) -> MutableMapping[str, str]:\n'
+            '        """Get the base client cookies (attached to every request)"""\n'
+            '        return self.client.cookies\n\n'
+            '    @cookies.setter\n'
+            '    def cookies(self, cookies: MutableMapping[str, str]) -> None:\n'
+            '        self.client.cookies = cookies\n\n'
+        )
+
+    def parse_endpoints(self, as_async: bool = False) -> str:
         parsed = 'from __future__ import annotations\n\n'
         parsed += 'from collections.abc import MutableMapping\n'
         parsed += 'from typing import Any, Generic, Protocol, TypeVar\n\n'
@@ -343,45 +395,13 @@ class SchemaParser:
         parsed += '\n\n'
         parsed += self.get_response_protocol()
         parsed += '\n\n'
-        parsed += self.get_client_protocol()
+        parsed += self.get_client_protocol(as_async=as_async)
         parsed += '\n\n'
-        parsed += 'T = TypeVar("T", bound=ClientLike)\n\n\n'
-        parsed += 'class LemmyAPI(Generic[T]):\n'
-        parsed += '    def __init__(self, client: T, base_url: str | None = None, version: str | None = None) -> None:\n'
-        parsed += '        self.client = client\n'
-        parsed += '        self.version = version or "v4"\n\n'
-        parsed += '        # Allow httpx.Client base_url to bubble either way (arg takes precedence)\n'
-        parsed += '        self.base_url = base_url.rstrip("/") if base_url else str(getattr(self.client, "base_url", ""))\n'
-        parsed += '        if hasattr(self.client, "base_url"):\n'
-        parsed += '            setattr(self.client, "base_url", self.base_url)\n\n'
-        parsed += '    @property\n'
-        parsed += '    def url(self) -> str:\n'
-        parsed += '        """Get the base URL of the api"""\n'
-        parsed += '        return self.base_url or str(getattr(self.client, "base_url", ""))\n\n'
-        parsed += '    @url.setter\n'
-        parsed += '    def url(self, url: str) -> None:\n'
-        parsed += '        self.base_url = url\n'
-        parsed += '        # Allow passing to httpx Client objects\n'
-        parsed += '        if hasattr(self.client, "base_url"):\n'
-        parsed += '            setattr(self.client, "base_url", url)\n\n'
-        parsed += '    @property\n'
-        parsed += '    def headers(self) -> MutableMapping[str, str]:\n'
-        parsed += '        """Get the base client headers (attached to every request)"""\n'
-        parsed += '        return self.client.headers\n\n'
-        parsed += '    @headers.setter\n'
-        parsed += '    def headers(self, headers: MutableMapping[str, str]) -> None:\n'
-        parsed += '        self.client.headers = headers\n\n'
-        parsed += '    @property\n'
-        parsed += '    def cookies(self) -> MutableMapping[str, str]:\n'
-        parsed += '        """Get the base client cookies (attached to every request)"""\n'
-        parsed += '        return self.client.cookies\n\n'
-        parsed += '    @cookies.setter\n'
-        parsed += '    def cookies(self, cookies: MutableMapping[str, str]) -> None:\n'
-        parsed += '        self.client.cookies = cookies\n\n'
+        parsed += self.get_lemmy_api()
         for path, path_info in self._schema['paths'].items():
             for method, req_info in path_info.items():
-                parsed += self.build_method_header(req_info)
-                parsed += self.build_method_body(method, path, req_info)
+                parsed += self.build_method_header(req_info).replace('def ', ('async ' * as_async) + 'def ')
+                parsed += self.build_method_body(method, path, req_info, as_async=as_async)
         return parsed[:-1]  # remove last newline
 
     def parse_exceptions(self) -> str:
@@ -395,8 +415,10 @@ def main():
     parser = SchemaParser(spec_path)
     types_file = here / 'schemas.py'
     endpoint_file = here / 'endpoints.py'
+    async_endpoints_file = here / 'async_endpoints.py'
     types_file.write_text(parser.parse_schemas())
-    endpoint_file.write_text(parser.parse_endpoints())
+    endpoint_file.write_text(parser.parse_endpoints(as_async=False))
+    async_endpoints_file.write_text(parser.parse_endpoints(as_async=True))
 
 
 if __name__ == '__main__':

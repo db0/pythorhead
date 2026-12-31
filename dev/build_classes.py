@@ -2,9 +2,6 @@ from pathlib import Path
 from typing import (
     TypeGuard,
     _TypedDict,  # type: ignore
-    get_args,
-    get_origin,
-    get_type_hints,
     is_typeddict,
 )
 

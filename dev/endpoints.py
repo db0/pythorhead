@@ -72,53 +72,53 @@ class LemmyAPI(Generic[T]):
 
     def GetSite(
         self,
-    ) -> components.GetSiteResponse:
+    ) -> schemas.GetSiteResponse:
         """Gets the site, and your user data.
 
         Returns:
-            components.GetSiteResponse
+            schemas.GetSiteResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/site"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.GetSiteResponse(r.json())
+        return r.json()
 
     def CreateSite(
         self,
         **kwargs: Unpack[schemas.CreateSite],
-    ) -> components.SiteResponse:
+    ) -> schemas.SiteResponse:
         """Create your site.
 
         Returns:
-            components.SiteResponse
+            schemas.SiteResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/site"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SiteResponse(r.json())
+        return r.json()
 
     def EditSite(
         self,
         **kwargs: Unpack[schemas.EditSite],
-    ) -> components.SiteResponse:
+    ) -> schemas.SiteResponse:
         """Edit your site.
 
         Returns:
-            components.SiteResponse
+            schemas.SiteResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/site"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.SiteResponse(r.json())
+        return r.json()
 
     def GenerateTotpSecret(
         self,
-    ) -> components.GenerateTotpSecretResponse:
+    ) -> schemas.GenerateTotpSecretResponse:
         """Generate a TOTP / two-factor secret.
 
          Generate a TOTP / two-factor
@@ -126,43 +126,43 @@ class LemmyAPI(Generic[T]):
         valid token to enable it.
 
         Returns:
-            components.GenerateTotpSecretResponse
+            schemas.GenerateTotpSecretResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/totp/generate"])
         r = self.client.post(url=url)
         r.raise_for_status()
-        return components.GenerateTotpSecretResponse(r.json())
+        return r.json()
 
     def GetMyUser(
         self,
-    ) -> components.MyUserInfo:
+    ) -> schemas.MyUserInfo:
         """Get data of current user.
 
         Returns:
-            components.MyUserInfo
+            schemas.MyUserInfo
         """
 
         url = "/".join([self.url, f"api/{self.version}/account"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.MyUserInfo(r.json())
+        return r.json()
 
     def DeleteAccount(
         self,
         **kwargs: Unpack[schemas.DeleteAccount],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete your account.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ExportUserSettings(
         self,
@@ -180,58 +180,57 @@ class LemmyAPI(Generic[T]):
         url = "/".join([self.url, f"api/{self.version}/account/settings/export"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        # Compound views cannot resolve inner components, return raw response data
         return r.json()
 
     def ImportUserSettings(
         self,
         **kwargs: Unpack[schemas.UserSettingsBackup],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Import a backup of your user settings.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/settings/import"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListLogins(
         self,
-    ) -> components.ListLoginsResponse:
+    ) -> schemas.ListLoginsResponse:
         """List login tokens for your user
 
         Returns:
-            components.ListLoginsResponse
+            schemas.ListLoginsResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/login/list"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.ListLoginsResponse(r.json())
+        return r.json()
 
     def ValidateAuth(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Returns an error message if your auth token is invalid
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/validate_auth"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListMedia(
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_LocalImageView_:
+    ) -> schemas.PagedResponse_LocalImageView_:
         """List all the media for your account.
 
         Params:
@@ -239,7 +238,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_LocalImageView_
+            schemas.PagedResponse_LocalImageView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/media/list"])
@@ -250,63 +249,63 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_LocalImageView_(r.json())
+        return r.json()
 
     def DeleteMedia(
         self,
         **kwargs: Unpack[schemas.DeleteImageParamsI],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete media for your account.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/media"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def AdminDeleteMedia(
         self,
         **kwargs: Unpack[schemas.DeleteImageParamsI],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete any media.
 
         (Admin only)
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/image"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UploadImage(
         self,
         **kwargs: Unpack[schemas.PostImageRequest],
-    ) -> components.UploadImageResponse:
+    ) -> schemas.UploadImageResponse:
         """Upload an image to the server.
 
         Returns:
-            components.UploadImageResponse
+            schemas.UploadImageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/image"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.UploadImageResponse(r.json())
+        return r.json()
 
     def AdminListMedia(
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_LocalImageView_:
+    ) -> schemas.PagedResponse_LocalImageView_:
         """List all the media known to your instance.
 
         Params:
@@ -314,7 +313,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_LocalImageView_
+            schemas.PagedResponse_LocalImageView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/image/list"])
@@ -325,12 +324,12 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_LocalImageView_(r.json())
+        return r.json()
 
     def EditTotp(
         self,
         **kwargs: Unpack[schemas.EditTotp],
-    ) -> components.EditTotpResponse:
+    ) -> schemas.EditTotpResponse:
         """Enable / Disable TOTP / two-factor authentication.
 
          To enable, you
@@ -339,14 +338,14 @@ class LemmyAPI(Generic[T]):
         enabled. Again it is necessary to pass a valid token.
 
         Returns:
-            components.EditTotpResponse
+            schemas.EditTotpResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/totp/edit"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.EditTotpResponse(r.json())
+        return r.json()
 
     def GetModlog(
         self,
@@ -361,7 +360,7 @@ class LemmyAPI(Generic[T]):
         type_: schemas.ModlogKindFilter | schemas.ModlogKindFilter_Opts | None = None,
         community_id: schemas.CommunityId | None = None,
         mod_person_id: schemas.PersonId | None = None,
-    ) -> components.PagedResponse_ModlogView_:
+    ) -> schemas.PagedResponse_ModlogView_:
         """Get the modlog.
 
         Params:
@@ -381,7 +380,7 @@ class LemmyAPI(Generic[T]):
             mod_person_id: Filter by the moderator.
 
         Returns:
-            components.PagedResponse_ModlogView_
+            schemas.PagedResponse_ModlogView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/modlog"])
@@ -401,7 +400,7 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_ModlogView_(r.json())
+        return r.json()
 
     def Search(
         self,
@@ -418,7 +417,7 @@ class LemmyAPI(Generic[T]):
         creator_id: schemas.PersonId | None = None,
         community_name: str | None = None,
         community_id: schemas.CommunityId | None = None,
-    ) -> components.SearchResponse:
+    ) -> schemas.SearchResponse:
         """Search lemmy.
 
         If `search_term` is a url it also attempts to fetch it,
@@ -444,7 +443,7 @@ class LemmyAPI(Generic[T]):
             community_id: ...
 
         Returns:
-            components.SearchResponse
+            schemas.SearchResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/search"])
@@ -466,7 +465,7 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.SearchResponse(r.json())
+        return r.json()
 
     def ResolveObject(
         self,
@@ -488,30 +487,29 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        # Compound views cannot resolve inner components, return raw response data
         return r.json()
 
     def CreateCommunity(
         self,
         **kwargs: Unpack[schemas.CreateCommunity],
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """Create a new community.
 
         Returns:
-            components.CommunityResponse
+            schemas.CommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def GetCommunity(
         self,
         name: str | None = None,
         id: schemas.CommunityId | None = None,
-    ) -> components.GetCommunityResponse:
+    ) -> schemas.GetCommunityResponse:
         """Get / fetch a community.
 
         Params:
@@ -519,7 +517,7 @@ class LemmyAPI(Generic[T]):
             id: ...
 
         Returns:
-            components.GetCommunityResponse
+            schemas.GetCommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community"])
@@ -530,39 +528,39 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.GetCommunityResponse(r.json())
+        return r.json()
 
     def EditCommunity(
         self,
         **kwargs: Unpack[schemas.EditCommunity],
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """Edit a community.
 
         Returns:
-            components.CommunityResponse
+            schemas.CommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def DeleteCommunity(
         self,
         **kwargs: Unpack[schemas.DeleteCommunity],
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """Delete a community.
 
         Returns:
-            components.CommunityResponse
+            schemas.CommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def ListCommunities(
         self,
@@ -575,7 +573,7 @@ class LemmyAPI(Generic[T]):
         time_range_seconds: int | None = None,
         sort: schemas.CommunitySortType | schemas.CommunitySortType_Opts | None = None,
         type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
-    ) -> components.PagedResponse_CommunityView_:
+    ) -> schemas.PagedResponse_CommunityView_:
         """List communities, with various filters.
 
         Params:
@@ -591,7 +589,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_CommunityView_
+            schemas.PagedResponse_CommunityView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/list"])
@@ -609,27 +607,27 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_CommunityView_(r.json())
+        return r.json()
 
     def FollowCommunity(
         self,
         **kwargs: Unpack[schemas.FollowCommunity],
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """Follow / subscribe to a community.
 
         Returns:
-            components.CommunityResponse
+            schemas.CommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/follow"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def GetUnreadCounts(
         self,
-    ) -> components.UnreadCountsResponse:
+    ) -> schemas.UnreadCountsResponse:
         """Returns the amount of unread items of various types.
 
         For normal users
@@ -638,13 +636,13 @@ class LemmyAPI(Generic[T]):
         pending follows to private communities.
 
         Returns:
-            components.UnreadCountsResponse
+            schemas.UnreadCountsResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/unread_counts"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.UnreadCountsResponse(r.json())
+        return r.json()
 
     def ListCommunityPendingFollows(
         self,
@@ -652,7 +650,7 @@ class LemmyAPI(Generic[T]):
         page_cursor: schemas.PaginationCursor | None = None,
         all_communities: bool | None = None,
         unread_only: bool | None = None,
-    ) -> components.PagedResponse_PendingFollowerView_:
+    ) -> schemas.PagedResponse_PendingFollowerView_:
         """Get a community's pending followers.
 
         Params:
@@ -662,7 +660,7 @@ class LemmyAPI(Generic[T]):
             unread_only: Only shows the unapproved applications
 
         Returns:
-            components.PagedResponse_PendingFollowerView_
+            schemas.PagedResponse_PendingFollowerView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/pending_follows/list"])
@@ -675,109 +673,109 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PendingFollowerView_(r.json())
+        return r.json()
 
     def ApproveCommunityPendingFollow(
         self,
         **kwargs: Unpack[schemas.ApproveCommunityPendingFollower],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Approve a community pending follow request.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/pending_follows/approve"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def BlockCommunity(
         self,
         **kwargs: Unpack[schemas.BlockCommunity],
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """Block a community.
 
         Returns:
-            components.CommunityResponse
+            schemas.CommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/block/community"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def RemoveCommunity(
         self,
         **kwargs: Unpack[schemas.RemoveCommunity],
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """A moderator remove for a community.
 
         Returns:
-            components.CommunityResponse
+            schemas.CommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/remove"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def TransferCommunity(
         self,
         **kwargs: Unpack[schemas.TransferCommunity],
-    ) -> components.GetCommunityResponse:
+    ) -> schemas.GetCommunityResponse:
         """Transfer your community to an existing moderator.
 
         Returns:
-            components.GetCommunityResponse
+            schemas.GetCommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/transfer"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.GetCommunityResponse(r.json())
+        return r.json()
 
     def BanFromCommunity(
         self,
         **kwargs: Unpack[schemas.BanFromCommunity],
-    ) -> components.PersonResponse:
+    ) -> schemas.PersonResponse:
         """Ban a user from a community.
 
         Returns:
-            components.PersonResponse
+            schemas.PersonResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/ban_user"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PersonResponse(r.json())
+        return r.json()
 
     def AddModToCommunity(
         self,
         **kwargs: Unpack[schemas.AddModToCommunity],
-    ) -> components.AddModToCommunityResponse:
+    ) -> schemas.AddModToCommunityResponse:
         """Add a moderator to your community.
 
         Returns:
-            components.AddModToCommunityResponse
+            schemas.AddModToCommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/mod"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.AddModToCommunityResponse(r.json())
+        return r.json()
 
     def GetRandomCommunity(
         self,
         show_nsfw: bool | None = None,
         type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """Get a random community.
 
         Params:
@@ -785,7 +783,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.CommunityResponse
+            schemas.CommunityResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/random"])
@@ -796,61 +794,61 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def CreateCommunityReport(
         self,
         **kwargs: Unpack[schemas.CreateCommunityReport],
-    ) -> components.CommunityReportResponse:
+    ) -> schemas.CommunityReportResponse:
         """Create a report for a community.
 
         Returns:
-            components.CommunityReportResponse
+            schemas.CommunityReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/report"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityReportResponse(r.json())
+        return r.json()
 
     def ResolveCommunityReport(
         self,
         **kwargs: Unpack[schemas.ResolveCommunityReport],
-    ) -> components.CommunityReportResponse:
+    ) -> schemas.CommunityReportResponse:
         """Resolve a report for a private message.
 
         Returns:
-            components.CommunityReportResponse
+            schemas.CommunityReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/report/resolve"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityReportResponse(r.json())
+        return r.json()
 
     def CreatePost(
         self,
         **kwargs: Unpack[schemas.CreatePost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Create a post.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def GetPost(
         self,
         comment_id: schemas.CommentId | None = None,
         id: schemas.PostId | None = None,
-    ) -> components.GetPostResponse:
+    ) -> schemas.GetPostResponse:
         """Get / fetch a post.
 
         Params:
@@ -858,7 +856,7 @@ class LemmyAPI(Generic[T]):
             id: ...
 
         Returns:
-            components.GetPostResponse
+            schemas.GetPostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post"])
@@ -869,168 +867,168 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.GetPostResponse(r.json())
+        return r.json()
 
     def EditPost(
         self,
         **kwargs: Unpack[schemas.EditPost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Edit a post.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def DeletePost(
         self,
         **kwargs: Unpack[schemas.DeletePost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Delete a post.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def ModEditPost(
         self,
         **kwargs: Unpack[schemas.ModEditPost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Mods can change nsfw flag and tags for a post
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/mod_edit"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def WarnPost(
         self,
         **kwargs: Unpack[schemas.CreatePostWarning],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Creates a warning against a post and notifies the user.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/warn"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def RemovePost(
         self,
         **kwargs: Unpack[schemas.RemovePost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """A moderator remove for a post.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/remove"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def MarkPostAsRead(
         self,
         **kwargs: Unpack[schemas.MarkPostAsRead],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Mark a post as read.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/mark_as_read"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def MarkManyPostsAsRead(
         self,
         **kwargs: Unpack[schemas.MarkManyPostsAsRead],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Mark multiple posts as read.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/mark_as_read/many"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def HidePost(
         self,
         **kwargs: Unpack[schemas.HidePost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Hide a post from list views.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/hide"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def LockPost(
         self,
         **kwargs: Unpack[schemas.LockPost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """A moderator can lock a post ( IE disable new comments ).
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/lock"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def FeaturePost(
         self,
         **kwargs: Unpack[schemas.FeaturePost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """A moderator can feature a community post ( IE stick it to the top of a
         community ).
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/feature"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def GetPosts(
         self,
@@ -1055,7 +1053,7 @@ class LemmyAPI(Generic[T]):
         time_range_seconds: int | None = None,
         sort: schemas.PostSortType | schemas.PostSortType_Opts | None = None,
         type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
-    ) -> components.PagedResponse_PostView_:
+    ) -> schemas.PagedResponse_PostView_:
         """Get / fetch posts, with various filters.
 
         Params:
@@ -1087,7 +1085,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_PostView_
+            schemas.PagedResponse_PostView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/list"])
@@ -1117,30 +1115,30 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PostView_(r.json())
+        return r.json()
 
     def LikePost(
         self,
         **kwargs: Unpack[schemas.CreatePostLike],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Like / vote on a post.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/like"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def ListPostLikes(
         self,
         post_id: schemas.PostId,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_VoteView_:
+    ) -> schemas.PagedResponse_VoteView_:
         """List a post's likes.
 
         Admin-only.
@@ -1151,7 +1149,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_VoteView_
+            schemas.PagedResponse_VoteView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/like/list"])
@@ -1163,69 +1161,69 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_VoteView_(r.json())
+        return r.json()
 
     def SavePost(
         self,
         **kwargs: Unpack[schemas.SavePost],
-    ) -> components.PostResponse:
+    ) -> schemas.PostResponse:
         """Save a post.
 
         Returns:
-            components.PostResponse
+            schemas.PostResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/save"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.PostResponse(r.json())
+        return r.json()
 
     def CreatePostReport(
         self,
         **kwargs: Unpack[schemas.CreatePostReport],
-    ) -> components.PostReportResponse:
+    ) -> schemas.PostReportResponse:
         """Report a post.
 
         Returns:
-            components.PostReportResponse
+            schemas.PostReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/report"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PostReportResponse(r.json())
+        return r.json()
 
     def ResolvePostReport(
         self,
         **kwargs: Unpack[schemas.ResolvePostReport],
-    ) -> components.PostReportResponse:
+    ) -> schemas.PostReportResponse:
         """Resolve a post report.
 
         Only a mod can do this.
 
         Returns:
-            components.PostReportResponse
+            schemas.PostReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/report/resolve"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.PostReportResponse(r.json())
+        return r.json()
 
     def GetSiteMetadata(
         self,
         url: str,
-    ) -> components.GetSiteMetadataResponse:
+    ) -> schemas.GetSiteMetadataResponse:
         """Fetch metadata for any given site.
 
         Params:
             url: ...
 
         Returns:
-            components.GetSiteMetadataResponse
+            schemas.GetSiteMetadataResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/site_metadata"])
@@ -1235,67 +1233,67 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.GetSiteMetadataResponse(r.json())
+        return r.json()
 
     def CreateComment(
         self,
         **kwargs: Unpack[schemas.CreateComment],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """Create a comment.
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def EditComment(
         self,
         **kwargs: Unpack[schemas.EditComment],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """Edit a comment.
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def DeleteComment(
         self,
         **kwargs: Unpack[schemas.DeleteComment],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """Delete a comment.
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def GetComment(
         self,
         id: schemas.CommentId,
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """Get / fetch comment.
 
         Params:
             id: ...
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment"])
@@ -1305,58 +1303,58 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def RemoveComment(
         self,
         **kwargs: Unpack[schemas.RemoveComment],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """A moderator remove for a comment.
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/remove"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def LockComment(
         self,
         **kwargs: Unpack[schemas.LockComment],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """A moderator can lock a comment (IE disable replies).
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/lock"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def LikeComment(
         self,
         **kwargs: Unpack[schemas.CreateCommentLike],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/comment/like"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def ListCommentLikes(
         self,
         comment_id: schemas.CommentId,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_VoteView_:
+    ) -> schemas.PagedResponse_VoteView_:
         """List a comment's likes.
 
         Admin-only.
@@ -1367,7 +1365,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_VoteView_
+            schemas.PagedResponse_VoteView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/like/list"])
@@ -1379,39 +1377,39 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_VoteView_(r.json())
+        return r.json()
 
     def SaveComment(
         self,
         **kwargs: Unpack[schemas.SaveComment],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """Save a comment.
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/save"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def DistinguishComment(
         self,
         **kwargs: Unpack[schemas.DistinguishComment],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """Distinguishes a comment (speak as moderator)
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/distinguish"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def GetComments(
         self,
@@ -1428,7 +1426,7 @@ class LemmyAPI(Generic[T]):
         time_range_seconds: int | None = None,
         sort: schemas.CommentSortType | schemas.CommentSortType_Opts | None = None,
         type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
-    ) -> components.PagedResponse_CommentView_:
+    ) -> schemas.PagedResponse_CommentView_:
         """Get / fetch comments.
 
         Params:
@@ -1448,7 +1446,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_CommentView_
+            schemas.PagedResponse_CommentView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/list"])
@@ -1470,7 +1468,7 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_CommentView_(r.json())
+        return r.json()
 
     def GetCommentsSlim(
         self,
@@ -1487,7 +1485,7 @@ class LemmyAPI(Generic[T]):
         time_range_seconds: int | None = None,
         sort: schemas.CommentSortType | schemas.CommentSortType_Opts | None = None,
         type_: schemas.ListingType | schemas.ListingType_Opts | None = None,
-    ) -> components.PagedResponse_CommentSlimView_:
+    ) -> schemas.PagedResponse_CommentSlimView_:
         """Get / fetch comments, but without the post or community.
 
         Params:
@@ -1507,7 +1505,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_CommentSlimView_
+            schemas.PagedResponse_CommentSlimView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/list/slim"])
@@ -1529,189 +1527,189 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_CommentSlimView_(r.json())
+        return r.json()
 
     def WarnComment(
         self,
         **kwargs: Unpack[schemas.CreateCommentWarning],
-    ) -> components.CommentResponse:
+    ) -> schemas.CommentResponse:
         """Creates a warning against a comment and notifies the user.
 
         Returns:
-            components.CommentResponse
+            schemas.CommentResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/warn"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommentResponse(r.json())
+        return r.json()
 
     def CreateCommentReport(
         self,
         **kwargs: Unpack[schemas.CreateCommentReport],
-    ) -> components.CommentReportResponse:
+    ) -> schemas.CommentReportResponse:
         """Report a comment.
 
         Returns:
-            components.CommentReportResponse
+            schemas.CommentReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/report"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommentReportResponse(r.json())
+        return r.json()
 
     def ResolveCommentReport(
         self,
         **kwargs: Unpack[schemas.ResolveCommentReport],
-    ) -> components.CommentReportResponse:
+    ) -> schemas.CommentReportResponse:
         """Resolve a comment report.
 
         Only a mod can do this.
 
         Returns:
-            components.CommentReportResponse
+            schemas.CommentReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/comment/report/resolve"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.CommentReportResponse(r.json())
+        return r.json()
 
     def CreatePrivateMessage(
         self,
         **kwargs: Unpack[schemas.CreatePrivateMessage],
-    ) -> components.PrivateMessageResponse:
+    ) -> schemas.PrivateMessageResponse:
         """Create a private message.
 
         Returns:
-            components.PrivateMessageResponse
+            schemas.PrivateMessageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/private_message"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PrivateMessageResponse(r.json())
+        return r.json()
 
     def EditPrivateMessage(
         self,
         **kwargs: Unpack[schemas.EditPrivateMessage],
-    ) -> components.PrivateMessageResponse:
+    ) -> schemas.PrivateMessageResponse:
         """Edit a private message.
 
         Returns:
-            components.PrivateMessageResponse
+            schemas.PrivateMessageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/private_message"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.PrivateMessageResponse(r.json())
+        return r.json()
 
     def DeletePrivateMessage(
         self,
         **kwargs: Unpack[schemas.DeletePrivateMessage],
-    ) -> components.PrivateMessageResponse:
+    ) -> schemas.PrivateMessageResponse:
         """Delete a private message.
 
         Returns:
-            components.PrivateMessageResponse
+            schemas.PrivateMessageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/private_message"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.PrivateMessageResponse(r.json())
+        return r.json()
 
     def CreatePrivateMessageReport(
         self,
         **kwargs: Unpack[schemas.CreatePrivateMessageReport],
-    ) -> components.PrivateMessageReportResponse:
+    ) -> schemas.PrivateMessageReportResponse:
         """Create a report for a private message.
 
         Returns:
-            components.PrivateMessageReportResponse
+            schemas.PrivateMessageReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/private_message/report"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PrivateMessageReportResponse(r.json())
+        return r.json()
 
     def ResolvePrivateMessageReport(
         self,
         **kwargs: Unpack[schemas.ResolvePrivateMessageReport],
-    ) -> components.PrivateMessageReportResponse:
+    ) -> schemas.PrivateMessageReportResponse:
         """Resolve a report for a private message.
 
         Returns:
-            components.PrivateMessageReportResponse
+            schemas.PrivateMessageReportResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/private_message/report/resolve"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.PrivateMessageReportResponse(r.json())
+        return r.json()
 
     def Register(
         self,
         **kwargs: Unpack[schemas.Register],
-    ) -> components.LoginResponse:
+    ) -> schemas.LoginResponse:
         """Register a new user.
 
         Returns:
-            components.LoginResponse
+            schemas.LoginResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/register"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.LoginResponse(r.json())
+        return r.json()
 
     def Login(
         self,
         **kwargs: Unpack[schemas.Login],
-    ) -> components.LoginResponse:
+    ) -> schemas.LoginResponse:
         """Log into lemmy.
 
         Returns:
-            components.LoginResponse
+            schemas.LoginResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/login"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.LoginResponse(r.json())
+        return r.json()
 
     def Logout(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Invalidate the currently used auth token.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/logout"])
         r = self.client.post(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def GetPersonDetails(
         self,
         username: str | None = None,
         person_id: schemas.PersonId | None = None,
-    ) -> components.GetPersonDetailsResponse:
+    ) -> schemas.GetPersonDetailsResponse:
         """Get the details for a person.
 
         Params:
@@ -1719,7 +1717,7 @@ class LemmyAPI(Generic[T]):
             person_id: ...
 
         Returns:
-            components.GetPersonDetailsResponse
+            schemas.GetPersonDetailsResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/person"])
@@ -1730,7 +1728,7 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.GetPersonDetailsResponse(r.json())
+        return r.json()
 
     def ListPersonContent(
         self,
@@ -1741,7 +1739,7 @@ class LemmyAPI(Generic[T]):
         username: str | None = None,
         person_id: schemas.PersonId | None = None,
         type_: schemas.PersonContentType | schemas.PersonContentType_Opts | None = None,
-    ) -> components.PagedResponse_PostCommentCombinedView_:
+    ) -> schemas.PagedResponse_PostCommentCombinedView_:
         """List the content for a person.
 
         Params:
@@ -1754,7 +1752,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_PostCommentCombinedView_
+            schemas.PagedResponse_PostCommentCombinedView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/person/content"])
@@ -1770,23 +1768,23 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PostCommentCombinedView_(r.json())
+        return r.json()
 
     def NotePerson(
         self,
         **kwargs: Unpack[schemas.NotePerson],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Make a note for a person.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/person/note"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListPersons(
         self,
@@ -1797,7 +1795,7 @@ class LemmyAPI(Generic[T]):
         search_term: str | None = None,
         sort: schemas.PersonSortType | schemas.PersonSortType_Opts | None = None,
         type_: schemas.PersonListingType | schemas.PersonListingType_Opts | None = None,
-    ) -> components.PagedResponse_PersonView_:
+    ) -> schemas.PagedResponse_PersonView_:
         """List persons.
 
         Params:
@@ -1810,7 +1808,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_PersonView_
+            schemas.PagedResponse_PersonView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/person/list"])
@@ -1826,23 +1824,23 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PersonView_(r.json())
+        return r.json()
 
     def BanPerson(
         self,
         **kwargs: Unpack[schemas.BanPerson],
-    ) -> components.PersonResponse:
+    ) -> schemas.PersonResponse:
         """Ban a person from your site.
 
         Returns:
-            components.PersonResponse
+            schemas.PersonResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/ban"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PersonResponse(r.json())
+        return r.json()
 
     def AdminListUsers(
         self,
@@ -1850,7 +1848,7 @@ class LemmyAPI(Generic[T]):
         sort: schemas.LocalUserSortType | schemas.LocalUserSortType_Opts | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
         banned_only: bool | None = None,
-    ) -> components.PagedResponse_LocalUserView_:
+    ) -> schemas.PagedResponse_LocalUserView_:
         """Get a list of users.
 
         Params:
@@ -1860,7 +1858,7 @@ class LemmyAPI(Generic[T]):
             banned_only: ...
 
         Returns:
-            components.PagedResponse_LocalUserView_
+            schemas.PagedResponse_LocalUserView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/users"])
@@ -1873,147 +1871,147 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_LocalUserView_(r.json())
+        return r.json()
 
     def BlockPerson(
         self,
         **kwargs: Unpack[schemas.BlockPerson],
-    ) -> components.PersonResponse:
+    ) -> schemas.PersonResponse:
         """Block a person.
 
         Returns:
-            components.PersonResponse
+            schemas.PersonResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/block/person"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.PersonResponse(r.json())
+        return r.json()
 
     def GetCaptcha(
         self,
-    ) -> components.GetCaptchaResponse:
+    ) -> schemas.GetCaptchaResponse:
         """Fetch a Captcha.
 
         Returns:
-            components.GetCaptchaResponse
+            schemas.GetCaptchaResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/get_captcha"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.GetCaptchaResponse(r.json())
+        return r.json()
 
     def ResetPassword(
         self,
         **kwargs: Unpack[schemas.ResetPassword],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Reset your password.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/password/reset"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ChangePasswordAfterReset(
         self,
         **kwargs: Unpack[schemas.ChangePasswordAfterReset],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Change your password from an email / token based reset.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/password/change_after_reset"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def MarkAllNotificationsAsRead(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Mark all notifications as read.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/notification/mark_as_read/all"])
         r = self.client.post(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def MarkNotificationAsRead(
         self,
         **kwargs: Unpack[schemas.MarkNotificationAsRead],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Mark a notification as read.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/notification/mark_as_read"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def SaveUserSettings(
         self,
         **kwargs: Unpack[schemas.SaveUserSettings],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Save your user settings.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/settings/save"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ChangePassword(
         self,
         **kwargs: Unpack[schemas.ChangePassword],
-    ) -> components.LoginResponse:
+    ) -> schemas.LoginResponse:
         """Change your user password.
 
         Returns:
-            components.LoginResponse
+            schemas.LoginResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/password/change"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.LoginResponse(r.json())
+        return r.json()
 
     def ChangeEmail(
         self,
         **kwargs: Unpack[schemas.ChangeEmail],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Change your account email.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/email/change"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListNotifications(
         self,
@@ -2022,7 +2020,7 @@ class LemmyAPI(Generic[T]):
         creator_id: schemas.PersonId | None = None,
         unread_only: bool | None = None,
         type_: schemas.NotificationTypeFilter | schemas.NotificationTypeFilter_Opts | None = None,
-    ) -> components.PagedResponse_NotificationView_:
+    ) -> schemas.PagedResponse_NotificationView_:
         """Get your inbox (replies, comment mentions, post mentions, and
         messages)
 
@@ -2034,7 +2032,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_NotificationView_
+            schemas.PagedResponse_NotificationView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/notification/list"])
@@ -2048,39 +2046,39 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_NotificationView_(r.json())
+        return r.json()
 
     def VerifyEmail(
         self,
         **kwargs: Unpack[schemas.VerifyEmail],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Verify your email
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/email/verify"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ResendVerificationEmail(
         self,
         **kwargs: Unpack[schemas.ResendVerificationEmail],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Resend a verification email.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/auth/email/resend_verification"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListPersonSaved(
         self,
@@ -2088,7 +2086,7 @@ class LemmyAPI(Generic[T]):
         page_cursor: schemas.PaginationCursor | None = None,
         search_term: str | None = None,
         type_: schemas.PersonContentType | schemas.PersonContentType_Opts | None = None,
-    ) -> components.PagedResponse_PostCommentCombinedView_:
+    ) -> schemas.PagedResponse_PostCommentCombinedView_:
         """List your saved content.
 
         Params:
@@ -2098,7 +2096,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_PostCommentCombinedView_
+            schemas.PagedResponse_PostCommentCombinedView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/saved"])
@@ -2111,13 +2109,13 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PostCommentCombinedView_(r.json())
+        return r.json()
 
     def ListPersonRead(
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_PostView_:
+    ) -> schemas.PagedResponse_PostView_:
         """List your read content.
 
         Params:
@@ -2125,7 +2123,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_PostView_
+            schemas.PagedResponse_PostView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/read"])
@@ -2136,13 +2134,13 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PostView_(r.json())
+        return r.json()
 
     def ListPersonHidden(
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_PostView_:
+    ) -> schemas.PagedResponse_PostView_:
         """List your hidden content.
 
         Params:
@@ -2150,7 +2148,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_PostView_
+            schemas.PagedResponse_PostView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/hidden"])
@@ -2161,7 +2159,7 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PostView_(r.json())
+        return r.json()
 
     def ListPersonLiked(
         self,
@@ -2169,7 +2167,7 @@ class LemmyAPI(Generic[T]):
         page_cursor: schemas.PaginationCursor | None = None,
         like_type: schemas.LikeType | schemas.LikeType_Opts | None = None,
         type_: schemas.PersonContentType | schemas.PersonContentType_Opts | None = None,
-    ) -> components.PagedResponse_PostCommentCombinedView_:
+    ) -> schemas.PagedResponse_PostCommentCombinedView_:
         """List your liked content.
 
         Params:
@@ -2179,7 +2177,7 @@ class LemmyAPI(Generic[T]):
             type_: ...
 
         Returns:
-            components.PagedResponse_PostCommentCombinedView_
+            schemas.PagedResponse_PostCommentCombinedView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/liked"])
@@ -2192,30 +2190,30 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_PostCommentCombinedView_(r.json())
+        return r.json()
 
     def AddAdmin(
         self,
         **kwargs: Unpack[schemas.AddAdmin],
-    ) -> components.AddAdminResponse:
+    ) -> schemas.AddAdminResponse:
         """Add an admin to your site.
 
         Returns:
-            components.AddAdminResponse
+            schemas.AddAdminResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/add"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.AddAdminResponse(r.json())
+        return r.json()
 
     def ListRegistrationApplications(
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
         unread_only: bool | None = None,
-    ) -> components.PagedResponse_RegistrationApplicationView_:
+    ) -> schemas.PagedResponse_RegistrationApplicationView_:
         """List the registration applications.
 
         Params:
@@ -2224,7 +2222,7 @@ class LemmyAPI(Generic[T]):
             unread_only: Only shows the unread applications (IE those without an admin actor)
 
         Returns:
-            components.PagedResponse_RegistrationApplicationView_
+            schemas.PagedResponse_RegistrationApplicationView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/registration_application/list"])
@@ -2236,28 +2234,28 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_RegistrationApplicationView_(r.json())
+        return r.json()
 
     def ApproveRegistrationApplication(
         self,
         **kwargs: Unpack[schemas.ApproveRegistrationApplication],
-    ) -> components.RegistrationApplicationResponse:
+    ) -> schemas.RegistrationApplicationResponse:
         """Approve a registration application
 
         Returns:
-            components.RegistrationApplicationResponse
+            schemas.RegistrationApplicationResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/registration_application/approve"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.RegistrationApplicationResponse(r.json())
+        return r.json()
 
     def GetRegistrationApplication(
         self,
         person_id: schemas.PersonId,
-    ) -> components.RegistrationApplicationResponse:
+    ) -> schemas.RegistrationApplicationResponse:
         """Get the application a user submitted when they first registered their
         account
 
@@ -2265,7 +2263,7 @@ class LemmyAPI(Generic[T]):
             person_id: ...
 
         Returns:
-            components.RegistrationApplicationResponse
+            schemas.RegistrationApplicationResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/registration_application"])
@@ -2275,131 +2273,131 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.RegistrationApplicationResponse(r.json())
+        return r.json()
 
     def PurgePerson(
         self,
         **kwargs: Unpack[schemas.PurgePerson],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Purge / Delete a person from the database.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/purge/person"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def PurgeCommunity(
         self,
         **kwargs: Unpack[schemas.PurgeCommunity],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Purge / Delete a community from the database.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/purge/community"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def PurgePost(
         self,
         **kwargs: Unpack[schemas.PurgePost],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Purge / Delete a post from the database.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/purge/post"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def PurgeComment(
         self,
         **kwargs: Unpack[schemas.PurgeComment],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Purge / Delete a comment from the database.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/purge/comment"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def CreateCustomEmoji(
         self,
         **kwargs: Unpack[schemas.CreateCustomEmoji],
-    ) -> components.CustomEmojiResponse:
+    ) -> schemas.CustomEmojiResponse:
         """Create a new custom emoji.
 
         Returns:
-            components.CustomEmojiResponse
+            schemas.CustomEmojiResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/custom_emoji"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CustomEmojiResponse(r.json())
+        return r.json()
 
     def EditCustomEmoji(
         self,
         **kwargs: Unpack[schemas.EditCustomEmoji],
-    ) -> components.CustomEmojiResponse:
+    ) -> schemas.CustomEmojiResponse:
         """Edit an existing custom emoji.
 
         Returns:
-            components.CustomEmojiResponse
+            schemas.CustomEmojiResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/custom_emoji"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.CustomEmojiResponse(r.json())
+        return r.json()
 
     def DeleteCustomEmoji(
         self,
         **kwargs: Unpack[schemas.DeleteCustomEmoji],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete a custom emoji.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/custom_emoji"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListCustomEmojis(
         self,
         category: str | None = None,
-    ) -> components.ListCustomEmojisResponse:
+    ) -> schemas.ListCustomEmojisResponse:
         """List custom emojis
 
         Params:
             category: ...
 
         Returns:
-            components.ListCustomEmojisResponse
+            schemas.ListCustomEmojisResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/custom_emoji/list"])
@@ -2409,61 +2407,61 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.ListCustomEmojisResponse(r.json())
+        return r.json()
 
     def CreateTagline(
         self,
         **kwargs: Unpack[schemas.CreateTagline],
-    ) -> components.TaglineResponse:
+    ) -> schemas.TaglineResponse:
         """Create a new tagline
 
         Returns:
-            components.TaglineResponse
+            schemas.TaglineResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/tagline"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.TaglineResponse(r.json())
+        return r.json()
 
     def EditTagline(
         self,
         **kwargs: Unpack[schemas.EditTagline],
-    ) -> components.TaglineResponse:
+    ) -> schemas.TaglineResponse:
         """Edit an existing tagline
 
         Returns:
-            components.TaglineResponse
+            schemas.TaglineResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/tagline"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.TaglineResponse(r.json())
+        return r.json()
 
     def DeleteTagline(
         self,
         **kwargs: Unpack[schemas.DeleteTagline],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete a tagline
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/tagline"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListTaglines(
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_Tagline_:
+    ) -> schemas.PagedResponse_Tagline_:
         """List taglines.
 
         Params:
@@ -2471,7 +2469,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_Tagline_
+            schemas.PagedResponse_Tagline_
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/tagline/list"])
@@ -2482,119 +2480,119 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_Tagline_(r.json())
+        return r.json()
 
     def CreateCommunityTag(
         self,
         **kwargs: Unpack[schemas.CreateCommunityTag],
-    ) -> components.CommunityTag:
+    ) -> schemas.CommunityTag:
         """Create a community post tag.
 
         Returns:
-            components.CommunityTag
+            schemas.CommunityTag
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/tag"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityTag(r.json())
+        return r.json()
 
     def EditCommunityTag(
         self,
         **kwargs: Unpack[schemas.EditCommunityTag],
-    ) -> components.CommunityTag:
+    ) -> schemas.CommunityTag:
         """Edit a community post tag.
 
         Returns:
-            components.CommunityTag
+            schemas.CommunityTag
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/tag"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityTag(r.json())
+        return r.json()
 
     def DeleteCommunityTag(
         self,
         **kwargs: Unpack[schemas.DeleteCommunityTag],
-    ) -> components.CommunityTag:
+    ) -> schemas.CommunityTag:
         """Delete a post tag in a community.
 
         Returns:
-            components.CommunityTag
+            schemas.CommunityTag
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/tag"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityTag(r.json())
+        return r.json()
 
     def CreateOAuthProvider(
         self,
         **kwargs: Unpack[schemas.CreateOAuthProvider],
-    ) -> components.AdminOAuthProvider:
+    ) -> schemas.AdminOAuthProvider:
         """Create a new oauth provider method
 
         Returns:
-            components.AdminOAuthProvider
+            schemas.AdminOAuthProvider
         """
 
         url = "/".join([self.url, f"api/{self.version}/oauth_provider"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.AdminOAuthProvider(r.json())
+        return r.json()
 
     def EditOAuthProvider(
         self,
         **kwargs: Unpack[schemas.EditOAuthProvider],
-    ) -> components.AdminOAuthProvider:
+    ) -> schemas.AdminOAuthProvider:
         """Edit an existing oauth provider method
 
         Returns:
-            components.AdminOAuthProvider
+            schemas.AdminOAuthProvider
         """
 
         url = "/".join([self.url, f"api/{self.version}/oauth_provider"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.AdminOAuthProvider(r.json())
+        return r.json()
 
     def DeleteOAuthProvider(
         self,
         **kwargs: Unpack[schemas.DeleteOAuthProvider],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete an oauth provider method
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/oauth_provider"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def AuthenticateWithOAuth(
         self,
         **kwargs: Unpack[schemas.AuthenticateWithOauth],
-    ) -> components.LoginResponse:
+    ) -> schemas.LoginResponse:
         """Authenticate with OAuth
 
         Returns:
-            components.LoginResponse
+            schemas.LoginResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/oauth/authenticate"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.LoginResponse(r.json())
+        return r.json()
 
     def GetFederatedInstances(
         self,
@@ -2602,7 +2600,7 @@ class LemmyAPI(Generic[T]):
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
         domain_filter: str | None = None,
-    ) -> components.PagedResponse_FederatedInstanceView_:
+    ) -> schemas.PagedResponse_FederatedInstanceView_:
         """Fetch federated instances.
 
         Params:
@@ -2612,7 +2610,7 @@ class LemmyAPI(Generic[T]):
             domain_filter: ...
 
         Returns:
-            components.PagedResponse_FederatedInstanceView_
+            schemas.PagedResponse_FederatedInstanceView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/federated_instances"])
@@ -2625,7 +2623,7 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_FederatedInstanceView_(r.json())
+        return r.json()
 
     def ListReports(
         self,
@@ -2638,7 +2636,7 @@ class LemmyAPI(Generic[T]):
         post_id: schemas.PostId | None = None,
         type_: schemas.ReportType | schemas.ReportType_Opts | None = None,
         unresolved_only: bool | None = None,
-    ) -> components.PagedResponse_ReportCombinedView_:
+    ) -> schemas.PagedResponse_ReportCombinedView_:
         """List user reports.
 
         Params:
@@ -2658,7 +2656,7 @@ class LemmyAPI(Generic[T]):
             unresolved_only: Only shows the unresolved reports
 
         Returns:
-            components.PagedResponse_ReportCombinedView_
+            schemas.PagedResponse_ReportCombinedView_
         """
 
         url = "/".join([self.url, f"api/{self.version}/report/list"])
@@ -2676,144 +2674,144 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_ReportCombinedView_(r.json())
+        return r.json()
 
     def UserBlockInstanceCommunities(
         self,
         **kwargs: Unpack[schemas.UserBlockInstanceCommunitiesParams],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Block an instance's communities as a user.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/block/instance/communities"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UserBlockInstancePersons(
         self,
         **kwargs: Unpack[schemas.UserBlockInstancePersonsParams],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Block an instance's persons as a user.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/block/instance/persons"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def AdminBlockInstance(
         self,
         **kwargs: Unpack[schemas.AdminBlockInstanceParams],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Globally block an instance as admin.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/instance/block"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def AdminAllowInstance(
         self,
         **kwargs: Unpack[schemas.AdminAllowInstanceParams],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Globally allow an instance as admin.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/admin/instance/allow"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UploadUserAvatar(
         self,
         **kwargs: Unpack[schemas.PostImageRequest],
-    ) -> components.UploadImageResponse:
+    ) -> schemas.UploadImageResponse:
         """Upload new user avatar.
 
         Returns:
-            components.UploadImageResponse
+            schemas.UploadImageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/avatar"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.UploadImageResponse(r.json())
+        return r.json()
 
     def DeleteUserAvatar(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete the user avatar.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/avatar"])
         r = self.client.delete(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UploadUserBanner(
         self,
         **kwargs: Unpack[schemas.PostImageRequest],
-    ) -> components.UploadImageResponse:
+    ) -> schemas.UploadImageResponse:
         """Upload new user banner.
 
         Returns:
-            components.UploadImageResponse
+            schemas.UploadImageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/banner"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.UploadImageResponse(r.json())
+        return r.json()
 
     def DeleteUserBanner(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete the user banner.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/banner"])
         r = self.client.delete(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UploadCommunityIcon(
         self,
         id: schemas.CommunityId,
         **kwargs: Unpack[schemas.PostImageRequest],
-    ) -> components.UploadImageResponse:
+    ) -> schemas.UploadImageResponse:
         """Upload new community icon.
 
         Params:
             id: ...
 
         Returns:
-            components.UploadImageResponse
+            schemas.UploadImageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/icon"])
@@ -2824,36 +2822,36 @@ class LemmyAPI(Generic[T]):
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, params=params, json=data)
         r.raise_for_status()
-        return components.UploadImageResponse(r.json())
+        return r.json()
 
     def DeleteCommunityIcon(
         self,
         **kwargs: Unpack[schemas.CommunityIdQuery],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete the community icon.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/icon"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UploadCommunityBanner(
         self,
         id: schemas.CommunityId,
         **kwargs: Unpack[schemas.PostImageRequest],
-    ) -> components.UploadImageResponse:
+    ) -> schemas.UploadImageResponse:
         """Upload new community banner.
 
         Params:
             id: ...
 
         Returns:
-            components.UploadImageResponse
+            schemas.UploadImageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/banner"])
@@ -2864,137 +2862,137 @@ class LemmyAPI(Generic[T]):
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, params=params, json=data)
         r.raise_for_status()
-        return components.UploadImageResponse(r.json())
+        return r.json()
 
     def DeleteCommunityBanner(
         self,
         **kwargs: Unpack[schemas.CommunityIdQuery],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete the community banner.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/banner"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UploadSiteIcon(
         self,
         **kwargs: Unpack[schemas.PostImageRequest],
-    ) -> components.UploadImageResponse:
+    ) -> schemas.UploadImageResponse:
         """Upload new site icon.
 
         Returns:
-            components.UploadImageResponse
+            schemas.UploadImageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/site/icon"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.UploadImageResponse(r.json())
+        return r.json()
 
     def DeleteSiteIcon(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete the site icon.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/site/icon"])
         r = self.client.delete(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def UploadSiteBanner(
         self,
         **kwargs: Unpack[schemas.PostImageRequest],
-    ) -> components.UploadImageResponse:
+    ) -> schemas.UploadImageResponse:
         """Upload new site banner.
 
         Returns:
-            components.UploadImageResponse
+            schemas.UploadImageResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/site/banner"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.UploadImageResponse(r.json())
+        return r.json()
 
     def DeleteSiteBanner(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Delete the site banner.
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/site/banner"])
         r = self.client.delete(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ImageHealth(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Health check for image functionality
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/image/health"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def MarkDonationDialogShown(
         self,
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/account/donation_dialog_shown"])
         r = self.client.post(url=url)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def CreateMultiCommunity(
         self,
         **kwargs: Unpack[schemas.CreateMultiCommunity],
-    ) -> components.MultiCommunityResponse:
+    ) -> schemas.MultiCommunityResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/multi_community"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.MultiCommunityResponse(r.json())
+        return r.json()
 
     def EditMultiCommunity(
         self,
         **kwargs: Unpack[schemas.EditMultiCommunity],
-    ) -> components.MultiCommunityResponse:
+    ) -> schemas.MultiCommunityResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/multi_community"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.MultiCommunityResponse(r.json())
+        return r.json()
 
     def GetMultiCommunity(
         self,
         name: str | None = None,
         id: schemas.MultiCommunityId | None = None,
-    ) -> components.GetMultiCommunityResponse:
+    ) -> schemas.GetMultiCommunityResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/multi_community"])
@@ -3005,31 +3003,31 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.GetMultiCommunityResponse(r.json())
+        return r.json()
 
     def CreateMultiCommunityEntry(
         self,
         **kwargs: Unpack[schemas.CreateOrDeleteMultiCommunityEntry],
-    ) -> components.CommunityResponse:
+    ) -> schemas.CommunityResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/multi_community/entry"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CommunityResponse(r.json())
+        return r.json()
 
     def DeleteMultiCommunityEntry(
         self,
         **kwargs: Unpack[schemas.CreateOrDeleteMultiCommunityEntry],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/multi_community/entry"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListMultiCommunities(
         self,
@@ -3041,7 +3039,7 @@ class LemmyAPI(Generic[T]):
         creator_id: schemas.PersonId | None = None,
         sort: schemas.MultiCommunitySortType | schemas.MultiCommunitySortType_Opts | None = None,
         type_: schemas.MultiCommunityListingType | schemas.MultiCommunityListingType_Opts | None = None,
-    ) -> components.PagedResponse_MultiCommunityView_:
+    ) -> schemas.PagedResponse_MultiCommunityView_:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/multi_community/list"])
@@ -3058,89 +3056,89 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_MultiCommunityView_(r.json())
+        return r.json()
 
     def FollowMultiCommunity(
         self,
         **kwargs: Unpack[schemas.FollowMultiCommunity],
-    ) -> components.MultiCommunityResponse:
+    ) -> schemas.MultiCommunityResponse:
         """..."""
 
         url = "/".join([self.url, f"api/{self.version}/multi_community/follow"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.MultiCommunityResponse(r.json())
+        return r.json()
 
     def EditCommunityNotifications(
         self,
         **kwargs: Unpack[schemas.EditCommunityNotifications],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Change notification settings for a community
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/community/notifications"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def EditPostNotifications(
         self,
         **kwargs: Unpack[schemas.EditPostNotifications],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Change notification settings for a post
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/post/notifications"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.put(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def CreateRegistrationInvitation(
         self,
         **kwargs: Unpack[schemas.CreateInvitation],
-    ) -> components.CreateInvitationResponse:
+    ) -> schemas.CreateInvitationResponse:
         """Create a new registration invitation
 
         Returns:
-            components.CreateInvitationResponse
+            schemas.CreateInvitationResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/invite"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.post(url=url, json=data)
         r.raise_for_status()
-        return components.CreateInvitationResponse(r.json())
+        return r.json()
 
     def RevokeRegistrationInvitation(
         self,
         **kwargs: Unpack[schemas.RevokeInvitation],
-    ) -> components.SuccessResponse:
+    ) -> schemas.SuccessResponse:
         """Revoke a previously created registration invitation
 
         Returns:
-            components.SuccessResponse
+            schemas.SuccessResponse
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/invite"])
         data = {k: v for k, v in kwargs.items() if v is not None}
         r = self.client.delete(url=url, json=data)
         r.raise_for_status()
-        return components.SuccessResponse(r.json())
+        return r.json()
 
     def ListRegistrationInvitations(
         self,
         limit: int | None = None,
         page_cursor: schemas.PaginationCursor | None = None,
-    ) -> components.PagedResponse_LocalUserInvite_:
+    ) -> schemas.PagedResponse_LocalUserInvite_:
         """Revoke a previously created registration invitation
 
         Params:
@@ -3148,7 +3146,7 @@ class LemmyAPI(Generic[T]):
             page_cursor: ...
 
         Returns:
-            components.PagedResponse_LocalUserInvite_
+            schemas.PagedResponse_LocalUserInvite_
         """
 
         url = "/".join([self.url, f"api/{self.version}/account/invite/list"])
@@ -3159,18 +3157,18 @@ class LemmyAPI(Generic[T]):
         params = {k: v for k, v in params.items() if v is not None}
         r = self.client.get(url=url, params=params)
         r.raise_for_status()
-        return components.PagedResponse_LocalUserInvite_(r.json())
+        return r.json()
 
     def Nodeinfo(
         self,
-    ) -> components.NodeInfo:
+    ) -> schemas.NodeInfo:
         """Metadata for the instance
 
         Returns:
-            components.NodeInfo
+            schemas.NodeInfo
         """
 
         url = "/".join([self.url, "nodeinfo/2.1"])
         r = self.client.get(url=url)
         r.raise_for_status()
-        return components.NodeInfo(r.json())
+        return r.json()
